@@ -1,150 +1,126 @@
-# Krill 🦐 — Copy-Trade Reality Check & Whale Forensics for Solana
+# KrillBill
 
-> **Audit any Solana whale before you copy-trade.** Deterministic latency-decay simulation, pool-depth slippage modeling, AI Whale Autopsy, and live Jupiter execution guardrails — powered by **CoinGecko API**.
+Check any Solana wallet before you copy its trades.
 
-- **Live App:** [https://krillbill.vercel.app](https://krillbill.vercel.app)
-- **Track:** Superteam Earn × CoinGecko Solana Hackathon — *Long Tail: Trading & Financial Markets with CoinGecko Data*
-- **Core Rule:** **CoinGecko + Jupiter compute 100% of the numbers deterministically.** AI never fabricates math — it sits strictly on top of verified JSON telemetry to classify whale behavior and generate executable risk guardrails.
+Live app: [krillbill.vercel.app](https://krillbill.vercel.app)
 
----
+Most copy-trading tools only show how much a big trader made. They leave out what happens when your order lands 5 to 60 seconds later in a small Solana pool, where the price has already moved and slippage eats into your entry.
 
-## Why Krill?
+KrillBill replays a wallet's recent Solana trades at your delay and trade size using live CoinGecko and Jupiter data. You get a 0 to 100 Copy score, a plain-English AI summary of how the wallet trades, and safety limits you can check on Jupiter before buying.
 
-Copy-trading bots show a whale's raw PnL, not **your** PnL when you enter 10–60 seconds late into a thin Solana DEX pool. A whale making `+$40k` on a meme launch often turns into a `-60%` trap for followers due to block-delay price drift and pool-depth slippage.
+![KrillBill landing page with wallet search and live trending Solana wallets](docs/screenshots/landing.png)
 
-**Krill** audits any Solana wallet on demand and answers one question before you risk capital:
-> *"If I mirror this whale at `+5s / +15s / +30s / +60s` delay with my clip size, does any alpha survive?"*
+## How it works
 
----
+You do not need an account or a connected wallet to inspect a trader. Open the app, pick a wallet from the live trending list or paste any Solana address, and go through these three steps.
 
-## Key Features
+### 1. Replay the wallet's trades with a delay
 
-1. **Live Trending Whale Discovery (`/api/discover`)**
-   - Pulls live trending Solana pools and their top traders from CoinGecko Onchain API, ranked by realized PnL.
-2. **Deterministic Latency-Decay & Copyability Engine (`/api/audit`, `src/lib/quant/copyEngine.ts`)**
-   - Replays up to 100 recent Solana DEX swaps against real pool reserves and 1-minute OHLCV candles.
-   - Interactive **Entry Latency (`0s → 60s`)** and **Clip Size (`$50 → $25,000`)** sliders update Whale vs. Krill equity curves, slippage bps, and alpha retention in real time.
-   - Transparent **0–100 Copyability Score** across 4 weighted pillars: Latency Decay, Pool Liquidity Depth, Hold Duration, and Win-Rate Consistency (`COPYABLE`, `CAUTION`, or `TOXIC_TRAP`).
-3. **AI Whale Autopsy & Executable "Krill Shield" (`/api/autopsy`)**
-   - Reads the verified JSON audit to classify the wallet into an ocean archetype: `SNIPER_SHARK`, `MOMENTUM_ORCA`, `EXIT_LIQUIDITY_BAIT`, or `DEEP_WATER_WHALE`.
-   - Generates a concrete **Krill Shield** guardrail rulebook (`maxLatencySec`, `minPoolLiquidityUsd`, `maxClipUsd`, `maxSlippageBps`, `skipThinPools`).
-   - Clicking **Apply Krill Shield** snaps the simulator sliders, filters the Trade Forensics table (showing which trades would have been **Mirrored** vs. **Blocked**), and enforces those limits inside the live Jupiter Guard.
-   - Includes a grounded **Forensic Desk Q&A** pre-loaded with the wallet's verified audit metrics.
-4. **Solana Wallet Connect & Live Jupiter Execution Guard (`/api/jupiter-guard`, `/api/jupiter-swap`, `/api/wallet-balance`)**
-   - Connect **Phantom** or **Solflare** (or launch **Demo Wallet** mode with 1 click) to inspect live SOL/USDC balances or run **Audit My Wallet**.
-   - Inspects a whale's live Solana token holdings, fetches a real-time **Jupiter Swap API v1** quote, checks price impact & liquidity against the active Krill Shield, and lets you execute a guarded swap or open the pre-filled Jupiter link.
+KrillBill pulls up to 100 recent Solana DEX swaps for the wallet, matches them with pool liquidity and 1-minute price candles from CoinGecko, and simulates what your fills would have looked like if you entered late.
 
----
+You can adjust the wait time (from 0 to 60 seconds) and your dollar amount per trade to see how fast profit drops off. Each wallet gets a Copy score from 0 to 100 based on four things: how well profit survives a delay, pool size, typical hold time, and win rate.
 
-## How CoinGecko API Is Used
+![KrillBill Overview showing whale profit vs. delayed follower profit and the Copy score breakdown](docs/screenshots/terminal-overview.png)
 
-All market and onchain telemetry is fetched server-side via `src/lib/coingecko.ts` (with in-memory TTL caching to respect rate limits and batch pool/token lookups):
+### 2. Read the AI breakdown and turn on Krill Shield
 
-| Endpoint | Purpose in Krill |
-|---|---|
-| `GET /onchain/networks/solana/trending_pools` | Discovers active Solana DEX pools |
-| `GET /onchain/networks/solana/tokens/{token}/top_traders` | Surfaces live top-PnL whale wallets per trending token |
-| `GET /onchain/networks/solana/wallets/{wallet}/trades` | Fetches up to 100 recent Solana DEX swaps with timestamps, prices, volumes, and pool addresses |
-| `GET /onchain/wallets/{wallet}/balances?networks=solana` | Loads current open Solana token holdings for Jupiter Guard checks |
-| `GET /onchain/networks/solana/pools/multi/{addresses}` | Batch-fetches pool liquidity reserves (`reserve_in_usd`) & DEX metadata (up to 30 pools/call) |
-| `GET /onchain/networks/solana/tokens/multi/{addresses}` | Batch-resolves token symbols and metadata |
-| `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute` | Supplies 1-minute candle volatility/drift for deterministic latency-decay modeling |
+The AI Breakdown tab reads the numbers already calculated from CoinGecko and Jupiter and explains how the wallet trades in plain English, such as whether it snipes small pools or holds in deeper markets. All prices and profit figures come from the audit itself.
 
-*Market & onchain data powered by [CoinGecko API](https://www.coingecko.com/en/api).*
+It also suggests Krill Shield limits for wait time, minimum pool size, trade size, and slippage. Turning on Krill Shield filters risky trades out of your test and applies those same limits on Jupiter. You can also ask follow-up questions about the wallet at the bottom of the page.
 
----
+![KrillBill AI Breakdown showing the wallet classification, Krill Shield limits, and wallet Q&A](docs/screenshots/terminal-autopsy.png)
 
-## How Solana Is Used
+### 3. Check a live Jupiter quote before buying
 
-- **Onchain Forensics:** Audits any valid base58 Solana wallet address (`32–44` chars) across Raydium, Meteora, Orca, PumpSwap, and other Solana DEX pools.
-- **Wallet Integration:** `@solana/wallet-adapter-react` + Phantom/Solflare adapters + live Mainnet RPC balance queries (`SOL` & `USDC` SPL token accounts) via `@solana/web3.js`.
-- **Execution Bridge:** Live **Jupiter Swap API v1** (`/swap/v1/quote` & `/swap/v1/swap`) computes real-time route plans, price impact %, and unsigned Versioned Transactions gated by Krill Shield risk limits.
+The Jupiter Check tab lists the tokens the whale currently holds. Pick any token (or paste a token address) to pull a live Jupiter Swap v1 quote for your trade size. If the route has high price impact or breaks your Krill Shield limits, the panel blocks it and explains why.
 
----
+If you connect Phantom or Solflare, you can also check your SOL and USDC balances or audit your own wallet.
 
-## How DeepSeek / LLM AI Is Used
+![KrillBill Jupiter Check showing whale token holdings and a live quote blocked by Krill Shield](docs/screenshots/terminal-jupiter.png)
 
-- Implemented in `src/lib/deepseek.ts` via an OpenAI-compatible client (supports DeepSeek API or OpenRouter).
-- **Zero hallucinated math:** The prompt only receives deterministic JSON computed from CoinGecko and Jupiter.
-- Outputs structured JSON (`archetype`, `headline`, `verdict`, `keyFindings`, `krillShield`) with a resilient parser fallback so the UI never crashes if an upstream model is rate-limited.
+## Basic tech used
 
----
+KrillBill is a full-stack Next.js app. All external API calls run on the server under `src/app/api/` so API keys stay out of the browser.
 
-## Tech Stack
+- Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS v4 run the web app and API routes, with Recharts for the profit charts.
+- CoinGecko Pro API (`src/lib/coingecko.ts`) supplies all market and onchain Solana data: trending pools, top traders, wallet swaps, token balances, batch pool liquidity, token metadata, and 1-minute OHLCV candles. The server caches responses in memory for a few minutes to stay within rate limits.
+- Deterministic copy engine (`src/lib/quant/copyEngine.ts`) computes latency drift, pool-depth slippage, whale vs. follower profit, and the 0 to 100 Copy score from CoinGecko data.
+- Solana and Jupiter (`src/lib/solana.ts`, `src/lib/jupiter.ts`) connect to Phantom and Solflare via `@solana/wallet-adapter-react`, read balances with `@solana/web3.js`, and fetch live quotes from Jupiter Swap API v1.
+- LLM summary (`src/lib/deepseek.ts`) uses the `openai` SDK pointed at OpenRouter or DeepSeek. It reads the computed audit JSON and outputs the trader archetype, summary bullets, and Krill Shield limits, with a fallback parser if a model is rate limited.
+- Supabase (`src/lib/reputation.ts`) optionally stores wallet reputation history across audits.
 
-- **Framework:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4
-- **Charts & UI:** Recharts, Lucide React
-- **Solana:** `@solana/web3.js`, `@solana/wallet-adapter-react`, `@solana/wallet-adapter-wallets`, Jupiter Swap API v1
-- **Data & AI:** CoinGecko Pro API (Onchain Solana endpoints), DeepSeek / OpenRouter via `openai` SDK
-- **Deployment:** Vercel (`https://krillbill.vercel.app`)
+### Main folders
 
----
+```text
+src/
+├── app/
+│   ├── page.tsx                  # Landing page
+│   ├── app/page.tsx              # Wallet audit terminal
+│   └── api/                      # Server routes (discover, audit, autopsy, jupiter-guard, jupiter-swap, wallet-balance, reputation)
+├── components/                   # UI views, charts, wallet provider, and panels
+└── lib/
+    ├── coingecko.ts              # Cached CoinGecko Pro API client
+    ├── jupiter.ts                # Jupiter Swap API v1 client
+    ├── deepseek.ts               # AI summary and Krill Shield client
+    ├── solana.ts                 # Solana RPC balance helpers
+    ├── reputation.ts             # Optional Supabase reputation storage
+    └── quant/copyEngine.ts       # Delay, slippage, and Copy score math
+```
 
-## Local Setup
+## Run it on your own machine
 
-### 1. Clone & Install
+### Prerequisites
+
+- Node.js 20 or newer
+- `pnpm` (`npm install -g pnpm` if you do not have it)
+- API keys for CoinGecko Pro, Jupiter, and OpenRouter (or DeepSeek)
+
+### 1. Clone the repo and install dependencies
+
 ```bash
 git clone https://github.com/ad-dan/krill.git
 cd krill
 pnpm install
 ```
 
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env.local` and fill in your API keys (never commit `.env.local`):
+### 2. Set up your environment variables
+
+Copy the example file to `.env.local`:
+
 ```bash
 cp .env.example .env.local
 ```
 
-Required variables (see [`.env.example`](.env.example)):
-- `COINGECKO_API_KEY` & `COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3`
-- `JUPITER_API_KEY`
-- `LLM_API_KEY`, `LLM_BASE_URL`, `DEEPSEEK_MODEL`, `LLM_MODEL`
-- `NEXT_PUBLIC_SOLANA_RPC_URL` & `SOLANA_RPC_URL`
+Open `.env.local` and add your keys (never commit `.env.local` to git):
 
-### 3. Run Locally
+| Variable | Required | What it does |
+| --- | --- | --- |
+| `COINGECKO_API_KEY` | Yes | CoinGecko Pro API key for Solana pools, trades, balances, and candles |
+| `COINGECKO_BASE_URL` | Yes | Defaults to `https://pro-api.coingecko.com/api/v3` |
+| `JUPITER_API_KEY` | Yes | Jupiter API key for live swap quotes and price impact checks |
+| `LLM_API_KEY` | Yes | OpenRouter or DeepSeek API key for the AI Breakdown tab |
+| `LLM_BASE_URL` | Yes | `https://openrouter.ai/api/v1` (or `https://api.deepseek.com/v1`) |
+| `DEEPSEEK_MODEL`, `LLM_MODEL` | Yes | Model name, such as a free OpenRouter model or `deepseek/deepseek-chat` |
+| `NEXT_PUBLIC_SOLANA_RPC_URL`, `SOLANA_RPC_URL` | Yes | Solana mainnet RPC URL (defaults to `https://api.mainnet-beta.solana.com`) |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Optional | Saves wallet reputation scores and audit history |
+| `CRON_SECRET` | Optional | Bearer token for scheduled whale refreshes |
+| `NEXT_PUBLIC_SITE_URL` | Optional | Public URL used for OpenGraph and SEO metadata |
+
+### 3. Start the dev server
+
 ```bash
 pnpm dev
 ```
-Open [http://localhost:3000](http://localhost:3000) (landing) or [http://localhost:3000/app](http://localhost:3000/app) (terminal).
 
-### 4. Production Build
+Open [http://localhost:3000](http://localhost:3000) for the landing page, or [http://localhost:3000/app](http://localhost:3000/app) to jump straight into the terminal.
+
+### 4. Build for production
+
 ```bash
 pnpm build
+pnpm start
 ```
 
----
+## Data attribution
 
-## Architecture Overview
-
-```text
-src/
-├── app/
-│   ├── page.tsx                    # Landing page + CoinGecko attribution
-│   ├── app/page.tsx                # Main Krill Forensics Terminal
-│   └── api/
-│       ├── discover/route.ts       # Live trending Solana whales (CoinGecko)
-│       ├── audit/route.ts          # Full wallet audit + latency decay engine
-│       ├── autopsy/route.ts        # AI Whale Autopsy + Krill Shield + Q&A
-│       ├── jupiter-guard/route.ts  # Live Jupiter quote + guardrail check
-│       ├── jupiter-swap/route.ts   # Guarded Jupiter swap tx builder
-│       └── wallet-balance/route.ts # Live Solana RPC SOL/USDC balance
-├── components/
-│   ├── WhalePicker.tsx             # Address search + Wallet Connect + Live Whales
-│   ├── EquityDecayChart.tsx        # Whale vs. Krill chart + Latency/Clip sliders
-│   ├── CopyabilityCard.tsx         # 0–100 Copyability Score & risk breakdown
-│   ├── DeepSeekAutopsy.tsx         # Archetype, forensic memo, Krill Shield & Q&A
-│   ├── TradeForensicsTable.tsx     # Per-trade fill vs. Krill fill + Shield filter
-│   └── JupiterGuardPanel.tsx       # Open holdings + live Jupiter quote/execution
-└── lib/
-    ├── coingecko.ts                # Cached CoinGecko Pro API client
-    ├── jupiter.ts                  # Jupiter Swap API v1 client
-    ├── deepseek.ts                 # AI Whale Autopsy + Krill Shield client
-    ├── solana.ts                   # Solana RPC balance helpers
-    └── quant/copyEngine.ts         # Deterministic latency-decay & scoring engine
-```
-
----
-
-## Attribution
-
-Market & onchain data powered by [CoinGecko API](https://www.coingecko.com/en/api). Live Solana swap quotes powered by [Jupiter](https://jup.ag).
+Market and onchain data powered by [CoinGecko API](https://www.coingecko.com/en/api). Live Solana swap quotes powered by [Jupiter](https://jup.ag).
