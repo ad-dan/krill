@@ -210,11 +210,15 @@ interface FifoLot {
 interface SimulationRunResult {
   trades: SimulatedTrade[];
   equitySeries: EquityPoint[];
+  buyCount: number;
   matchedRoundTrips: number;
   winningRoundTrips: number;
   whaleRealizedPnlUsd: number;
   krillRealizedPnlUsd: number;
   totalDeployedUsd: number;
+  closedCostBasisUsd: number;
+  whaleRoiPct: number;
+  krillRoiPct: number;
   holdDurationsMin: number[];
   avgSlippageBps: number;
   usedMarkToMarket: boolean;
@@ -233,11 +237,13 @@ function runSimulationAtLatency(
   const simulatedTrades: SimulatedTrade[] = [];
   const holdDurationsMin: number[] = [];
 
+  let buyCount = 0;
   let matchedRoundTrips = 0;
   let winningRoundTrips = 0;
   let whaleCumPnl = 0;
   let krillCumPnl = 0;
   let totalDeployedUsd = 0;
+  let closedCostBasisUsd = 0;
   let totalSlippageBps = 0;
 
   const equitySeries: EquityPoint[] = [];
@@ -290,6 +296,7 @@ function runSimulationAtLatency(
         whaleOriginalTokenQty: Math.max(tokenAmount, 1e-9),
       });
       inventory.set(tokenAddress, lots);
+      buyCount += 1;
       totalDeployedUsd += clipSizeUsd;
     } else if (trade.kind === 'sell' && whalePriceUsd > 0 && krillFillPriceUsd > 0) {
       const lots = inventory.get(tokenAddress);
@@ -308,6 +315,7 @@ function runSimulationAtLatency(
 
           whalePnlUsd += wSoldQty * (whalePriceUsd - lot.whalePrice);
           krillPnlUsd += kSoldQty * (krillFillPriceUsd - lot.krillPrice);
+          closedCostBasisUsd += wSoldQty * lot.whalePrice;
 
           const holdMin = Math.max(0.1, (trade.timestamp - lot.timestamp) / 60);
           holdDurationsMin.push(holdMin);
@@ -376,6 +384,7 @@ function runSimulationAtLatency(
   if (matchedRoundTrips === 0 && inventory.size > 0) {
     let mtmWhalePnl = 0;
     let mtmKrillPnl = 0;
+    let mtmCostBasisUsd = 0;
     const nowSec = Math.floor(Date.now() / 1000);
 
     for (const [tokenAddr, lots] of inventory.entries()) {
@@ -386,6 +395,7 @@ function runSimulationAtLatency(
         usedMarkToMarket = true;
         mtmWhalePnl += lot.whaleQty * (spotPrice - lot.whalePrice);
         mtmKrillPnl += lot.krillQty * (spotPrice - lot.krillPrice);
+        mtmCostBasisUsd += lot.whaleQty * lot.whalePrice;
         holdDurationsMin.push(Math.max(1, (nowSec - lot.timestamp) / 60));
       }
     }
@@ -393,6 +403,7 @@ function runSimulationAtLatency(
     if (usedMarkToMarket) {
       whaleCumPnl = mtmWhalePnl;
       krillCumPnl = mtmKrillPnl;
+      closedCostBasisUsd = mtmCostBasisUsd;
       if (equitySeries.length > 0) {
         equitySeries.push({
           timestamp: nowSec,
@@ -404,14 +415,23 @@ function runSimulationAtLatency(
     }
   }
 
+  const whaleRoiPct =
+    closedCostBasisUsd > 0 ? round2((whaleCumPnl / closedCostBasisUsd) * 100) : 0;
+  const krillRoiPct =
+    closedCostBasisUsd > 0 ? round2((krillCumPnl / closedCostBasisUsd) * 100) : 0;
+
   return {
     trades: simulatedTrades,
     equitySeries,
+    buyCount,
     matchedRoundTrips,
     winningRoundTrips,
     whaleRealizedPnlUsd: round2(whaleCumPnl),
     krillRealizedPnlUsd: round2(krillCumPnl),
     totalDeployedUsd: round2(totalDeployedUsd),
+    closedCostBasisUsd: round2(closedCostBasisUsd),
+    whaleRoiPct,
+    krillRoiPct,
     holdDurationsMin,
     avgSlippageBps:
       simulatedTrades.length > 0
@@ -566,6 +586,7 @@ export function buildWalletAudit(input: QuantAuditInput): WalletAuditResponse {
       latencySec: sec,
       whalePnlUsd: run.whaleRealizedPnlUsd,
       krillPnlUsd: run.krillRealizedPnlUsd,
+      krillRoiPct: run.krillRoiPct,
       alphaRetentionPct,
       avgSlippageBps: run.avgSlippageBps,
     };
@@ -630,26 +651,31 @@ export function buildWalletAudit(input: QuantAuditInput): WalletAuditResponse {
   const warnings: string[] = [];
   if (primaryRun.usedMarkToMarket) {
     warnings.push(
-      'No completed buy→sell round trips in the latest 100 trades; showing mark-to-market PnL against current CoinGecko spot prices.'
+      'This wallet has no closed trades in its last 100 swaps, so profit is estimated using current CoinGecko prices.'
     );
   }
   const anomalousSkipped = input.rawTrades.length - sortedTrades.length;
   if (anomalousSkipped > 0) {
     warnings.push(
-      `Filtered ${anomalousSkipped} anomalous swap${anomalousSkipped === 1 ? '' : 's'} flagged by CoinGecko.`
+      `Skipped ${anomalousSkipped} unusual swap${anomalousSkipped === 1 ? '' : 's'} flagged by CoinGecko.`
     );
   }
   if (knownLiquidities.length < primaryRun.trades.length) {
     warnings.push(
-      'Some historical pools no longer report active reserves; conservative $25k fallback depth was used for slippage on those swaps.'
+      'Some older pools no longer report their size, so we assumed a small $25k pool to estimate price impact.'
     );
   }
 
   const summary: AuditSummary = {
     totalTrades: primaryRun.trades.length,
+    buyCount: primaryRun.buyCount,
     matchedRoundTrips: primaryRun.matchedRoundTrips,
+    totalDeployedUsd: primaryRun.totalDeployedUsd,
+    closedCostBasisUsd: primaryRun.closedCostBasisUsd,
     whaleRealizedPnlUsd: primaryRun.whaleRealizedPnlUsd,
     krillRealizedPnlUsd: primaryRun.krillRealizedPnlUsd,
+    whaleRoiPct: primaryRun.whaleRoiPct,
+    krillRoiPct: primaryRun.krillRoiPct,
     alphaDecayPct,
     winRatePct,
     avgPoolLiquidityUsd: round2(avgPoolLiquidityUsd),

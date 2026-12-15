@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import { ExternalLink, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
-  formatBps,
   formatShortTimestamp,
   formatSignedUsd,
   formatTokenPrice,
@@ -14,6 +13,7 @@ import type { SimulatedTrade } from '@/lib/types';
 interface TradeForensicsTableProps {
   trades: SimulatedTrade[];
   shieldActive: boolean;
+  clipSizeUsd?: number;
 }
 
 type TradeFilter = 'all' | 'allowed' | 'blocked' | 'buy' | 'sell';
@@ -21,6 +21,7 @@ type TradeFilter = 'all' | 'allowed' | 'blocked' | 'buy' | 'sell';
 export function TradeForensicsTable({
   trades,
   shieldActive,
+  clipSizeUsd,
 }: TradeForensicsTableProps) {
   const [filter, setFilter] = useState<TradeFilter>('all');
   const [visibleCount, setVisibleCount] = useState(20);
@@ -45,9 +46,16 @@ export function TradeForensicsTable({
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-        <h1 className="fey-heading text-[26px] text-white">
-          Trade forensics
-        </h1>
+        <div>
+          <h1 className="fey-heading text-[26px] text-white">
+            Trade history
+          </h1>
+          {clipSizeUsd !== undefined && (
+            <p className="tnum mt-0.5 text-[13px] text-[#868f97]">
+              Replayed at {formatUsd(clipSizeUsd, true)} per trade using this wallet&apos;s recent swaps.
+            </p>
+          )}
+        </div>
 
         <div className="kb-tab-group" role="tablist" aria-label="Filter trades">
           {(
@@ -95,15 +103,15 @@ export function TradeForensicsTable({
         <div className="kb-surface overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-white/[0.08] text-[12px] font-medium text-[#8a939e]">
+              <tr className="border-b border-white/[0.08] text-[12px] font-medium text-[#868f97]">
                 <th className="px-4 py-3">Time</th>
                 <th className="px-3 py-3">Side</th>
-                <th className="px-3 py-3">Token / DEX</th>
-                <th className="px-3 py-3 text-right">Pool liquidity</th>
-                <th className="px-3 py-3 text-right">Whale fill</th>
-                <th className="px-3 py-3 text-right">Krill sim</th>
-                <th className="px-3 py-3 text-right">Total drag</th>
-                <th className="px-3 py-3 text-right">Trade PnL</th>
+                <th className="px-3 py-3">Token</th>
+                <th className="px-3 py-3 text-right">Pool size</th>
+                <th className="px-3 py-3 text-right">Whale price</th>
+                <th className="px-3 py-3 text-right">Your price</th>
+                <th className="px-3 py-3 text-right">Extra cost</th>
+                <th className="px-3 py-3 text-right">Your profit</th>
                 <th className="px-4 py-3 text-right">Shield / Tx</th>
               </tr>
             </thead>
@@ -164,34 +172,35 @@ export function TradeForensicsTable({
                       <span
                         className={
                           trade.totalDragBps > 200
-                            ? 'text-[#f26d7d]'
+                            ? 'text-[#e06c75]'
                             : trade.totalDragBps > 60
-                              ? 'text-[#ff8547]'
-                              : 'text-[#34d399]'
+                              ? 'text-[#ffa16c]'
+                              : 'text-[#4ebe96]'
                         }
                       >
-                        {formatBps(trade.totalDragBps)}
+                        {trade.totalDragBps > 0 ? '+' : ''}
+                        {(trade.totalDragBps / 100).toFixed(2)}%
                       </span>
-                      <div className="text-[11px] text-[#8a939e]">
-                        {Math.round(trade.latencyDriftBps)}L +{' '}
-                        {Math.round(trade.slippageBps)}S
+                      <div className="text-[11px] text-[#868f97]">
+                        {(trade.latencyDriftBps / 100).toFixed(2)}% late ·{' '}
+                        {(trade.slippageBps / 100).toFixed(2)}% fee
                       </div>
                     </td>
                     <td className="tnum whitespace-nowrap px-3 py-3 text-right">
                       {trade.whalePnlUsd === 0 && trade.krillPnlUsd === 0 ? (
-                        <span className="text-[#8a939e]">Open leg</span>
+                        <span className="text-[#868f97]">Still open</span>
                       ) : (
                         <div>
                           <div
                             className={
                               trade.krillPnlUsd >= 0
-                                ? 'text-[#34d399]'
-                                : 'text-[#f26d7d]'
+                                ? 'text-[#4ebe96]'
+                                : 'text-[#e06c75]'
                             }
                           >
                             {formatSignedUsd(trade.krillPnlUsd, true)}
                           </div>
-                          <div className="text-[11px] text-[#8a939e]">
+                          <div className="text-[11px] text-[#868f97]">
                             Whale {formatSignedUsd(trade.whalePnlUsd, true)}
                           </div>
                         </div>

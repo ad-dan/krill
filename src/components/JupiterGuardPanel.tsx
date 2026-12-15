@@ -23,16 +23,20 @@ import type {
 
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
+const AMOUNT_PRESETS = [10, 25, 50, 100];
+
 interface JupiterGuardPanelProps {
   holdings: HoldingPosition[];
   clipSizeUsd: number;
   activeShield: KrillShield | null;
+  onClipSizeChange?: (nextAmount: number) => void;
 }
 
 export function JupiterGuardPanel({
   holdings,
   clipSizeUsd,
   activeShield,
+  onClipSizeChange,
 }: JupiterGuardPanelProps) {
   const [selectedMint, setSelectedMint] = useState<string>('');
   const [customMint, setCustomMint] = useState<string>('');
@@ -95,17 +99,40 @@ export function JupiterGuardPanel({
 
   return (
     <section className="space-y-6">
-      <div className="border-b border-white/[0.08] pb-5">
-        <h1 className="fey-heading text-[26px] text-white">
-          Jupiter Guard
-        </h1>
-        <p className="mt-1 text-[14px] text-[#8a939e]">
-          Pre-flight any token through live Jupiter v1 routing for your{' '}
-          <span className="tnum font-semibold text-white">
-            {formatUsd(clipSizeUsd)}
-          </span>{' '}
-          clip before executing.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
+        <div>
+          <h1 className="fey-heading text-[26px] text-white">
+            Jupiter Check
+          </h1>
+          <p className="mt-1 text-[14px] text-[#868f97]">
+            Check the live Jupiter price and safety limits for a{' '}
+            <span className="tnum font-semibold text-white">
+              {formatUsd(clipSizeUsd, true)}
+            </span>{' '}
+            trade before you buy.
+          </p>
+        </div>
+
+        {onClipSizeChange && (
+          <div className="flex items-center gap-3">
+            <span className="text-[13px] text-[#868f97]">Amount / trade</span>
+            <div className="kb-tab-group" role="radiogroup" aria-label="Jupiter trade amount">
+              {AMOUNT_PRESETS.map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  role="radio"
+                  aria-checked={clipSizeUsd === amt}
+                  data-active={clipSizeUsd === amt}
+                  onClick={() => onClipSizeChange(amt)}
+                  className="kb-tab tnum text-[13px]"
+                >
+                  {formatUsd(amt, true)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -113,15 +140,15 @@ export function JupiterGuardPanel({
         <div className="space-y-4 lg:col-span-6">
           <div className="flex items-center justify-between text-[13px]">
             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-              <Wallet2 className="h-4 w-4 text-[#8a939e]" />
-              Current whale balances
+              <Wallet2 className="h-4 w-4 text-[#868f97]" />
+              Tokens this whale holds
             </span>
-            <span className="text-[#8a939e]">Select a token to quote</span>
+            <span className="text-[#868f97]">Pick a token to check</span>
           </div>
 
           {quotableHoldings.length === 0 ? (
-            <div className="kb-surface p-6 text-center text-[14px] text-[#8a939e]">
-              No non-USDC open Solana token holdings returned for this wallet. Paste a token mint below to test Jupiter Guard.
+            <div className="kb-surface p-6 text-center text-[14px] text-[#868f97]">
+              This wallet isn&apos;t holding any other Solana tokens right now. Paste any token address below to check its Jupiter price.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -153,7 +180,7 @@ export function JupiterGuardPanel({
                       <div className="tnum text-[14px] font-semibold text-white">
                         {formatUsd(h.valueUsd, true)}
                       </div>
-                      <div className="text-[12px] text-[#4da3ff]">Quote →</div>
+                      <div className="text-[12px] text-[#479ffa]">Check price →</div>
                     </div>
                   </button>
                 );
@@ -174,9 +201,9 @@ export function JupiterGuardPanel({
               type="text"
               value={customMint}
               onChange={(e) => setCustomMint(e.target.value)}
-              placeholder="Or paste any Solana token mint to quote…"
+              placeholder="Or paste any Solana token address…"
               spellCheck={false}
-              className="kb-input h-11 flex-1 px-4 text-[13px] placeholder:text-[#8a939e]"
+              className="kb-input h-11 flex-1 px-4 text-[13px] placeholder:text-[#868f97]"
             />
             <button
               type="submit"
@@ -184,7 +211,7 @@ export function JupiterGuardPanel({
               className="kb-btn-primary inline-flex h-11 items-center gap-1.5 px-5 text-[13px] disabled:opacity-45"
             >
               <ArrowRightLeft className="h-3.5 w-3.5" />
-              Quote
+              Check
             </button>
           </form>
         </div>
@@ -192,9 +219,9 @@ export function JupiterGuardPanel({
         {/* Right: Live Quote & Shield Gate */}
         <div className="kb-surface flex flex-col justify-between p-6 lg:col-span-6">
           {loading ? (
-            <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-2.5 text-[14px] text-[#cfd5db]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#ff8547]" />
-              Fetching live Jupiter v1 route for ${selectedSymbol}…
+            <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-2.5 text-[14px] text-[#cccccc]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#ffa16c]" />
+              Getting live Jupiter price for ${selectedSymbol}…
             </div>
           ) : error ? (
             <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 text-center">
@@ -217,8 +244,8 @@ export function JupiterGuardPanel({
                         ({formatUsd(guardResult.clipSizeUsd)})
                       </span>
                     </div>
-                    <div className="text-[13px] text-[#8a939e]">
-                      Live route pre-flight
+                    <div className="text-[13px] text-[#868f97]">
+                      Live Jupiter quote
                     </div>
                   </div>
                 </div>
@@ -226,19 +253,19 @@ export function JupiterGuardPanel({
                 <span
                   className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
                     guardResult.passesShield
-                      ? 'text-[#34d399]'
-                      : 'text-[#f26d7d]'
+                      ? 'text-[#4ebe96]'
+                      : 'text-[#e06c75]'
                   }`}
                 >
                   {guardResult.passesShield ? (
                     <>
                       <ShieldCheck className="h-4 w-4" />
-                      Shield passed
+                      Looks safe
                     </>
                   ) : (
                     <>
                       <ShieldAlert className="h-4 w-4" />
-                      Shield blocked
+                      Blocked by Shield
                     </>
                   )}
                 </span>
@@ -246,48 +273,48 @@ export function JupiterGuardPanel({
 
               <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-4 text-[13px]">
                 <div>
-                  <div className="text-[#8a939e]">Price impact</div>
+                  <div className="text-[#868f97]">Price impact</div>
                   <div
                     className={`tnum mt-1 text-[18px] font-bold ${
                       guardResult.quote.priceImpactBps > 150
-                        ? 'text-[#f26d7d]'
+                        ? 'text-[#e06c75]'
                         : guardResult.quote.priceImpactBps > 50
-                          ? 'text-[#ff8547]'
-                          : 'text-[#34d399]'
+                          ? 'text-[#ffa16c]'
+                          : 'text-[#4ebe96]'
                     }`}
                   >
                     {guardResult.quote.priceImpactPct.toFixed(2)}%
                   </div>
-                  <div className="tnum text-[12px] text-[#8a939e]">
-                    {Math.round(guardResult.quote.priceImpactBps)} bps
+                  <div className="tnum text-[12px] text-[#868f97]">
+                    Extra cost from your buy
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-[#8a939e]">Slippage cap</div>
+                  <div className="text-[#868f97]">Max slippage</div>
                   <div className="tnum mt-1 text-[18px] font-bold text-white">
-                    {guardResult.quote.slippageBps} bps
+                    {(guardResult.quote.slippageBps / 100).toFixed(2)}%
                   </div>
-                  <div className="text-[12px] text-[#8a939e]">
-                    {activeShield ? 'Krill Shield' : 'Default'}
+                  <div className="text-[12px] text-[#868f97]">
+                    {activeShield ? 'Krill Shield limit' : 'Default limit'}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-[#8a939e]">Route hops</div>
+                  <div className="text-[#868f97]">Swap steps</div>
                   <div className="tnum mt-1 text-[18px] font-bold text-white">
                     {guardResult.quote.routeSteps}
                   </div>
-                  <div className="truncate text-[12px] text-[#8a939e]">
+                  <div className="truncate text-[12px] text-[#868f97]">
                     {guardResult.quote.routeLabels.join(' → ') || 'Direct'}
                   </div>
                 </div>
               </div>
 
               {guardResult.violations.length > 0 && (
-                <div className="border-l-2 border-[#f26d7d] bg-[#0b0b0b] px-4 py-3 space-y-1">
-                  <div className="text-[13px] font-semibold text-[#f26d7d]">
-                    Guardrail violations
+                <div className="border-l-2 border-[#e06c75] bg-[#0b0b0b] px-4 py-3 space-y-1">
+                  <div className="text-[13px] font-semibold text-[#e06c75]">
+                    Safety warnings
                   </div>
                   <ul className="space-y-1 text-[13px] text-[#ffc4cb]">
                     {guardResult.violations.map((v, i) => (
@@ -298,10 +325,10 @@ export function JupiterGuardPanel({
               )}
 
               <div className="flex items-center justify-between gap-3 pt-1">
-                <span className="text-[13px] text-[#8a939e]">
+                <span className="text-[13px] text-[#868f97]">
                   {guardResult.passesShield
-                    ? 'Route clears all active risk checks.'
-                    : 'Proceeding overrides Krill Shield warnings.'}
+                    ? 'This trade passes all your safety limits.'
+                    : 'Buying anyway ignores your Krill Shield warnings.'}
                 </span>
                 <a
                   href={guardResult.quote.swapUrl}
@@ -317,8 +344,8 @@ export function JupiterGuardPanel({
           ) : (
             <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 text-center">
               <MoeWhaleIcon size={54} />
-              <p className="max-w-xs text-[14px] text-[#8a939e]">
-                Select any of the whale&apos;s open holdings on the left, or paste a Solana mint, to inspect live Jupiter price impact.
+              <p className="max-w-xs text-[14px] text-[#868f97]">
+                Pick a token this whale holds on the left, or paste any Solana token address, to see the live Jupiter price impact.
               </p>
             </div>
           )}

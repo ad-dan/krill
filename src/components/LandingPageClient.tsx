@@ -12,7 +12,6 @@ import {
   ExternalLink,
   Layers,
   Menu,
-  Pause,
   Play,
   Sparkles,
   Waves,
@@ -332,23 +331,10 @@ export function LandingPageClient() {
               <span>Live Solana data</span>
             </div>
 
-            <button
-              type="button"
-              className="kb-motion-toggle kb-motion-toggle-desktop"
-              onClick={() => setMotionPaused((prev) => !prev)}
-            >
-              {motionPaused ? (
-                <>
-                  <Play className="h-3 w-3" aria-hidden="true" />
-                  <span>Resume motion</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3" aria-hidden="true" />
-                  <span>Pause motion</span>
-                </>
-              )}
-            </button>
+            <Link href="/pitch?slide=1" className="kb-btn-pitch">
+              <Play className="h-3.5 w-3.5 text-[#ff9d5c]" aria-hidden="true" />
+              <span>View Pitch</span>
+            </Link>
 
             <Link href="/app" className="kb-btn-open">
               <span>Open app</span>
@@ -400,21 +386,14 @@ export function LandingPageClient() {
             <span>Safety limits</span>
             <ArrowRight className="h-4 w-4 text-[#ff9d5c]" aria-hidden="true" />
           </a>
-          <button
-            type="button"
+          <Link
+            href="/pitch?slide=1"
             className="kb-mobile-drawer-link"
-            onClick={() => {
-              setMotionPaused((prev) => !prev);
-              setMobileMenuOpen(false);
-            }}
+            onClick={() => setMobileMenuOpen(false)}
           >
-            <span>{motionPaused ? 'Resume motion' : 'Pause motion'}</span>
-            {motionPaused ? (
-              <Play className="h-4 w-4 text-[#ff9d5c]" aria-hidden="true" />
-            ) : (
-              <Pause className="h-4 w-4 text-[#ff9d5c]" aria-hidden="true" />
-            )}
-          </button>
+            <span>View Pitch</span>
+            <Play className="h-4 w-4 text-[#ff9d5c]" aria-hidden="true" />
+          </Link>
         </nav>
 
         <main>
@@ -461,6 +440,10 @@ export function LandingPageClient() {
               <div className="kb-hero-subactions">
                 <Link href="/app?demo=1" className="kb-demo-pill">
                   <span>Try a sample wallet</span>
+                </Link>
+                <Link href="/pitch?slide=1" className="kb-demo-pill kb-pitch-pill">
+                  <Play className="h-3.5 w-3.5 text-[#ff9d5c]" aria-hidden="true" />
+                  <span>View Pitch</span>
                 </Link>
                 <span className="kb-trust-note">
                   Read-only. You don&apos;t need to connect a wallet.
@@ -1347,6 +1330,10 @@ export function LandingPageClient() {
                 <Link href="/app" className="kb-btn-primary">
                   <span>Open app</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link href="/pitch?slide=1" className="kb-demo-pill kb-pitch-pill">
+                  <Play className="h-3.5 w-3.5 text-[#ff9d5c]" aria-hidden="true" />
+                  <span>View Pitch</span>
                 </Link>
                 <span className="kb-trust-note">
                   Read-only. You don&apos;t need to connect a wallet.

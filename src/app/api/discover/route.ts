@@ -5,6 +5,7 @@ import {
   WRAPPED_SOL_MINT,
 } from '@/lib/coingecko';
 import { USDC_MINT } from '@/lib/jupiter';
+import { getReputationsByWallets } from '@/lib/reputation';
 import type { WhaleCandidate } from '@/lib/types';
 
 export const maxDuration = 60;
@@ -51,9 +52,15 @@ export async function GET() {
       }
     }
 
-    const whales = Array.from(byWallet.values())
+    const baseWhales = Array.from(byWallet.values())
       .sort((a, b) => b.realizedPnlUsd - a.realizedPnlUsd)
       .slice(0, 12);
+
+    const repMap = await getReputationsByWallets(baseWhales.map((w) => w.address));
+    const whales = baseWhales.map((w) => ({
+      ...w,
+      reputation: repMap.get(w.address) ?? null,
+    }));
 
     return NextResponse.json({
       whales,

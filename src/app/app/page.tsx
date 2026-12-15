@@ -48,6 +48,7 @@ import {
 import type {
   AutopsyResponse,
   KrillShield,
+  ReputationLeaderboardResponse,
   WalletAuditResponse,
   WhaleCandidate,
 } from '@/lib/types';
@@ -74,21 +75,21 @@ interface DiscoverResponse {
 }
 
 const LATENCY_STEPS = [2, 5, 10, 30, 60];
-const CLIP_STEPS = [250, 1000, 2500, 5000];
+const CLIP_STEPS = [10, 25, 50, 100];
 
 const DEFAULT_FALLBACK_SHIELD: KrillShield = {
   maxLatencySec: 5,
   minPoolLiquidityUsd: 100_000,
-  maxClipUsd: 1000,
+  maxClipUsd: 50,
   maxSlippageBps: 100,
   skipThinPools: true,
   rationale:
-    'Default Krill Shield: filters pools under $100k liquidity and caps slippage at 100 bps.',
+    'Skips pools under $100k and caps slippage at 1.0%.',
 };
 
 export default function KrillBillDashboardPage() {
-  // Cloudflare 2-level hierarchy: Level 1 = Discover Directory, Level 2 = Wallet Workspace
-  const [viewLevel, setViewLevel] = useState<ViewLevel>('wallet');
+  // Cloudflare 2-level hierarchy: Level 1 = Discover Directory (default), Level 2 = Wallet Workspace
+  const [viewLevel, setViewLevel] = useState<ViewLevel>('discover');
   const [activeTab, setActiveTab] = useState<WalletTab>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -96,9 +97,13 @@ export default function KrillBillDashboardPage() {
   const [discoverLoading, setDiscoverLoading] = useState(true);
   const [discoverError, setDiscoverError] = useState<string | null>(null);
 
+  const [leaderboard, setLeaderboard] =
+    useState<ReputationLeaderboardResponse | null>(null);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(true);
+
   const [activeWallet, setActiveWallet] = useState('');
   const [latencySec, setLatencySec] = useState(10);
-  const [clipSizeUsd, setClipSizeUsd] = useState(1000);
+  const [clipSizeUsd, setClipSizeUsd] = useState(25);
   const [activeShield, setActiveShield] = useState<KrillShield | null>(null);
 
   const [audit, setAudit] = useState<WalletAuditResponse | null>(null);
@@ -109,7 +114,6 @@ export default function KrillBillDashboardPage() {
   const [autopsyLoading, setAutopsyLoading] = useState(false);
   const [autopsyError, setAutopsyError] = useState<string | null>(null);
 
-  const didAutoAuditRef = useRef(false);
   const auditRequestIdRef = useRef(0);
   const autopsyRequestIdRef = useRef(0);
   const autopsyCacheRef = useRef<Map<string, AutopsyResponse>>(new Map());
@@ -156,6 +160,20 @@ export default function KrillBillDashboardPage() {
     },
     []
   );
+
+  const loadLeaderboard = useCallback(async () => {
+    setLeaderboardLoading(true);
+    try {
+      const res = await fetch('/api/reputation?limit=25');
+      if (!res.ok) return;
+      const data = (await res.json()) as ReputationLeaderboardResponse;
+      setLeaderboard(data);
+    } catch {
+      // Non-fatal: reputation leaderboard degrades gracefully
+    } finally {
+      setLeaderboardLoading(false);
+    }
+  }, []);
 
   const runAudit = useCallback(
     async (opts: {
@@ -205,6 +223,9 @@ export default function KrillBillDashboardPage() {
         if (reqId !== auditRequestIdRef.current) return;
 
         setAudit(data);
+        if (data.reputation) {
+          void loadLeaderboard();
+        }
       } catch (err) {
         if (reqId !== auditRequestIdRef.current) return;
         setAuditError(
@@ -216,7 +237,7 @@ export default function KrillBillDashboardPage() {
         }
       }
     },
-    []
+    [loadLeaderboard]
   );
 
   const loadDiscover = useCallback(async () => {
@@ -229,17 +250,6 @@ export default function KrillBillDashboardPage() {
         throw new Error(data.error || 'Could not load trending Solana whales.');
       }
       setWhales(data.whales || []);
-
-      if (!didAutoAuditRef.current && data.whales && data.whales.length > 0) {
-        didAutoAuditRef.current = true;
-        void runAudit({
-          walletAddress: data.whales[0].address,
-          nextLatencySec: 10,
-          nextClipSizeUsd: 1000,
-          nextShield: null,
-          triggerAutopsy: true,
-        });
-      }
     } catch (err) {
       setDiscoverError(
         err instanceof Error ? err.message : 'Failed to fetch trending whales.'
@@ -247,11 +257,12 @@ export default function KrillBillDashboardPage() {
     } finally {
       setDiscoverLoading(false);
     }
-  }, [runAudit]);
+  }, []);
 
   useEffect(() => {
     void loadDiscover();
-  }, [loadDiscover]);
+    void loadLeaderboard();
+  }, [loadDiscover, loadLeaderboard]);
 
   // Lazy-load AI Whale Autopsy only when the user opens the AI Autopsy tab
   useEffect(() => {
@@ -301,7 +312,7 @@ export default function KrillBillDashboardPage() {
       ? Math.min(latencySec, Math.max(1, nextShield.maxLatencySec))
       : latencySec;
     const adjustedClip = nextShield
-      ? Math.min(clipSizeUsd, Math.max(100, nextShield.maxClipUsd))
+      ? Math.min(clipSizeUsd, Math.max(10, Math.min(100, nextShield.maxClipUsd)))
       : clipSizeUsd;
 
     setLatencySec(adjustedLat);
@@ -322,9 +333,9 @@ export default function KrillBillDashboardPage() {
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutGrid },
-    { id: 'autopsy', label: 'AI Autopsy', icon: Bot },
-    { id: 'forensics', label: 'Trade Forensics', icon: Table2 },
-    { id: 'jupiter', label: 'Jupiter Guard', icon: ShieldCheck },
+    { id: 'autopsy', label: 'AI Breakdown', icon: Bot },
+    { id: 'forensics', label: 'Trade History', icon: Table2 },
+    { id: 'jupiter', label: 'Jupiter Check', icon: ShieldCheck },
   ];
 
   const retentionAtSelectedLatency =
@@ -388,11 +399,11 @@ export default function KrillBillDashboardPage() {
             <button
               type="button"
               onClick={() => setViewLevel('discover')}
-              aria-label="Audit wallet"
+              aria-label="Check another wallet"
               className="kb-btn-ghost inline-flex h-9 items-center gap-1.5 px-3 sm:px-3.5 text-[13px] font-medium"
             >
               <Plus className="h-3.5 w-3.5 text-[#ffa16c]" />
-              <span className="hidden sm:inline">Audit wallet</span>
+              <span className="hidden sm:inline">Check wallet</span>
             </button>
           )}
           <WalletMultiButton />
@@ -406,10 +417,15 @@ export default function KrillBillDashboardPage() {
             whales={whales}
             discoverLoading={discoverLoading}
             discoverError={discoverError}
+            leaderboard={leaderboard}
+            leaderboardLoading={leaderboardLoading}
             activeWallet={activeWallet}
             auditLoading={auditLoading}
             onSelectWallet={handleSelectWallet}
-            onRefreshDiscover={() => void loadDiscover()}
+            onRefreshDiscover={() => {
+              void loadDiscover();
+              void loadLeaderboard();
+            }}
           />
         </main>
       ) : (
@@ -527,10 +543,10 @@ export default function KrillBillDashboardPage() {
                   <MoeWhaleIcon size={64} />
                   <div className="space-y-1">
                     <p className="text-[16px] font-semibold text-white">
-                      Running deterministic Solana forensics…
+                      Checking this wallet&apos;s trades…
                     </p>
-                    <p className="text-[14px] text-[#8a939e]">
-                      Fetching swap fills, pool liquidity reserves, and 1m OHLCV via CoinGecko API.
+                    <p className="text-[14px] text-[#868f97]">
+                      Pulling recent swaps, pool sizes, and minute-by-minute prices from CoinGecko.
                     </p>
                   </div>
                 </div>
@@ -540,8 +556,8 @@ export default function KrillBillDashboardPage() {
               {!auditLoading && !audit && (
                 <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 border-y border-white/[0.08] py-16 text-center">
                   <MoeWhaleIcon size={64} />
-                  <p className="text-[14px] text-[#8a939e]">
-                    Select a trending Solana trader or paste any wallet address to run an audit.
+                  <p className="text-[14px] text-[#868f97]">
+                    Pick a trending Solana trader or paste any wallet address to check it.
                   </p>
                   <button
                     type="button"
@@ -564,39 +580,86 @@ export default function KrillBillDashboardPage() {
                         <h1 className="fey-heading text-[28px] text-white">
                           Overview
                         </h1>
-                        <span className="tnum text-[13px] text-[#8a939e]">
-                          Audited {new Date(audit.fetchedAt).toLocaleTimeString()}
+                        <span className="tnum text-[13px] text-[#868f97]">
+                          Updated {new Date(audit.fetchedAt).toLocaleTimeString()}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
-                        <div className="flex flex-wrap items-center gap-4">
-                          <span className="text-[13px] text-[#868f97]">
-                            Copy latency
-                          </span>
-                          <div className="kb-tab-group" role="radiogroup" aria-label="Copy latency">
-                            {LATENCY_STEPS.map((sec) => (
-                              <button
-                                key={sec}
-                                type="button"
-                                role="radio"
-                                aria-checked={latencySec === sec}
-                                data-active={latencySec === sec}
-                                onClick={() => handleParamsChange(sec, clipSizeUsd)}
-                                className="kb-tab tnum text-[13px]"
-                              >
-                                {sec}s
-                              </button>
-                            ))}
+                      <div className="space-y-3 border-b border-white/[0.08] pb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="text-[13px] text-[#868f97]">
+                              How late you buy
+                            </span>
+                            <div className="kb-tab-group" role="radiogroup" aria-label="How late you buy">
+                              {LATENCY_STEPS.map((sec) => (
+                                <button
+                                  key={sec}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={latencySec === sec}
+                                  data-active={latencySec === sec}
+                                  onClick={() => handleParamsChange(sec, clipSizeUsd)}
+                                  className="kb-tab tnum text-[13px]"
+                                >
+                                  +{sec}s
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="text-[13px] text-[#868f97]">
+                              Amount / trade
+                            </span>
+                            <div className="kb-tab-group" role="radiogroup" aria-label="Amount per trade">
+                              {CLIP_STEPS.map((amt) => (
+                                <button
+                                  key={amt}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={clipSizeUsd === amt}
+                                  data-active={clipSizeUsd === amt}
+                                  onClick={() => handleParamsChange(latencySec, amt)}
+                                  className="kb-tab tnum text-[13px]"
+                                >
+                                  {formatUsd(amt, true)}
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         </div>
 
-                        {auditLoading && (
-                          <span className="inline-flex items-center gap-1.5 text-[13px] text-[#ffa16c]">
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Updating…
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#868f97]">
+                          <span className="tnum">
+                            If you put{' '}
+                            <span className="font-medium text-white">
+                              {formatUsd(clipSizeUsd, true)}
+                            </span>{' '}
+                            into each buy{' '}
+                            <span className="font-medium text-[#ffa16c]">
+                              {latencySec}s late
+                            </span>
+                            : {audit.summary.buyCount} buy
+                            {audit.summary.buyCount === 1 ? '' : 's'} (
+                            <span className="text-[#cccccc]">
+                              {formatUsd(audit.summary.totalDeployedUsd, true)} spent total
+                            </span>
+                            {audit.summary.closedCostBasisUsd > 0 && (
+                              <>
+                                , {formatUsd(audit.summary.closedCostBasisUsd, true)} sold
+                              </>
+                            )}
+                            )
                           </span>
-                        )}
+
+                          {auditLoading && (
+                            <span className="inline-flex items-center gap-1.5 text-[13px] text-[#ffa16c]">
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              Updating…
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -615,19 +678,32 @@ export default function KrillBillDashboardPage() {
                     <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
                       <div className="grid grid-cols-12 items-center gap-3 pb-5 sm:gap-4">
                         <div className="col-span-12 sm:col-span-5">
-                          <div className="text-[13px] font-medium text-[#8a939e]">
-                            Whale realized PnL
+                          <div className="text-[13px] font-medium text-[#868f97]">
+                            Whale profit (at {formatUsd(clipSizeUsd, true)} / trade)
                           </div>
-                          <div className="tnum mt-1 text-[28px] font-bold tracking-[-0.04em] text-white">
-                            {formatSignedUsd(
-                              audit.summary.whaleRealizedPnlUsd,
-                              true
+                          <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+                            <span className="tnum text-[28px] font-bold tracking-[-0.04em] text-white">
+                              {formatSignedUsd(
+                                audit.summary.whaleRealizedPnlUsd,
+                                true
+                              )}
+                            </span>
+                            {audit.summary.closedCostBasisUsd > 0 && (
+                              <span
+                                className={`tnum text-[14px] font-semibold ${
+                                  audit.summary.whaleRoiPct >= 0
+                                    ? 'text-[#4ebe96]'
+                                    : 'text-[#e06c75]'
+                                }`}
+                              >
+                                {formatPct(audit.summary.whaleRoiPct, true)} return
+                              </span>
                             )}
                           </div>
-                          <div className="tnum mt-0.5 text-[13px] text-[#8a939e]">
-                            {audit.summary.matchedRoundTrips} round-trips,{' '}
-                            <span className="text-[#4da3ff]">
-                              {formatPct(audit.summary.winRatePct)} win
+                          <div className="tnum mt-0.5 text-[13px] text-[#868f97]">
+                            {audit.summary.matchedRoundTrips} closed trades,{' '}
+                            <span className="text-[#479ffa]">
+                              {formatPct(audit.summary.winRatePct)} wins
                             </span>
                           </div>
                         </div>
@@ -692,24 +768,38 @@ export default function KrillBillDashboardPage() {
 
                       <div className="grid grid-cols-12 items-center gap-3 py-5 sm:gap-4">
                         <div className="col-span-12 sm:col-span-5">
-                          <div className="text-[13px] font-medium text-[#8a939e]">
-                            Krill sim PnL (+{latencySec}s)
+                          <div className="text-[13px] font-medium text-[#868f97]">
+                            Your profit ({latencySec}s late)
                           </div>
-                          <div
-                            className={`tnum mt-1 text-[28px] font-bold tracking-[-0.04em] ${
-                              audit.summary.krillRealizedPnlUsd >= 0
-                                ? 'text-[#34d399]'
-                                : 'text-[#f26d7d]'
-                            }`}
-                          >
-                            {formatSignedUsd(
-                              audit.summary.krillRealizedPnlUsd,
-                              true
+                          <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+                            <span
+                              className={`tnum text-[28px] font-bold tracking-[-0.04em] ${
+                                audit.summary.krillRealizedPnlUsd >= 0
+                                  ? 'text-[#4ebe96]'
+                                  : 'text-[#e06c75]'
+                              }`}
+                            >
+                              {formatSignedUsd(
+                                audit.summary.krillRealizedPnlUsd,
+                                true
+                              )}
+                            </span>
+                            {audit.summary.closedCostBasisUsd > 0 && (
+                              <span
+                                className={`tnum text-[14px] font-semibold ${
+                                  audit.summary.krillRoiPct >= 0
+                                    ? 'text-[#4ebe96]'
+                                    : 'text-[#e06c75]'
+                                }`}
+                              >
+                                {formatPct(audit.summary.krillRoiPct, true)} return
+                              </span>
                             )}
                           </div>
-                          <div className="tnum mt-0.5 text-[13px] text-[#8a939e]">
-                            Clip {formatUsd(clipSizeUsd, true)}, avg{' '}
-                            {formatUsd(audit.summary.avgPoolLiquidityUsd, true)} liq
+                          <div className="tnum mt-0.5 text-[13px] text-[#868f97]">
+                            {formatUsd(audit.summary.totalDeployedUsd, true)} spent across{' '}
+                            {audit.summary.buyCount} buy
+                            {audit.summary.buyCount === 1 ? '' : 's'}
                           </div>
                         </div>
                         <div className="col-span-12 sm:col-span-7 h-14">
@@ -773,22 +863,22 @@ export default function KrillBillDashboardPage() {
 
                       <div className="grid grid-cols-12 items-center gap-3 py-5 sm:gap-4">
                         <div className="col-span-12 sm:col-span-5">
-                          <div className="text-[13px] font-medium text-[#8a939e]">
-                            Alpha retained
+                          <div className="text-[13px] font-medium text-[#868f97]">
+                            Profit kept
                           </div>
                           <div
                             className={`tnum mt-1 text-[28px] font-bold tracking-[-0.04em] ${
                               retentionAtSelectedLatency >= 65
-                                ? 'text-[#34d399]'
+                                ? 'text-[#4ebe96]'
                                 : retentionAtSelectedLatency >= 35
-                                  ? 'text-[#ff8547]'
-                                  : 'text-[#f26d7d]'
+                                  ? 'text-[#ffa16c]'
+                                  : 'text-[#e06c75]'
                             }`}
                           >
                             {formatPct(retentionAtSelectedLatency)}
                           </div>
-                          <div className="tnum mt-0.5 text-[13px] text-[#8a939e]">
-                            Across 0s to 60s buckets
+                          <div className="tnum mt-0.5 text-[13px] text-[#868f97]">
+                            Share of the whale&apos;s profit left after {latencySec}s
                           </div>
                         </div>
                         <div className="col-span-12 sm:col-span-7 h-14">
@@ -856,6 +946,7 @@ export default function KrillBillDashboardPage() {
                       breakdown={audit.breakdown}
                       summary={audit.summary}
                       shieldActive={Boolean(activeShield)}
+                      reputation={audit.reputation}
                     />
                   </div>
 
@@ -863,16 +954,16 @@ export default function KrillBillDashboardPage() {
                   <aside className="space-y-6 xl:sticky xl:top-20 xl:col-span-4 xl:self-start xl:border-l xl:border-white/[0.08] xl:pl-8">
                     <div className="space-y-4">
                       <h2 className="text-[16px] font-semibold text-white">
-                        Quick actions
+                        Actions
                       </h2>
 
                       <div className="flex flex-col gap-2.5 text-[14px]">
                         <button
                           type="button"
                           onClick={() => setViewLevel('discover')}
-                          className="text-left text-[#4da3ff] transition-colors duration-150 hover:text-white"
+                          className="text-left text-[#479ffa] transition-colors duration-150 hover:text-white"
                         >
-                          Switch whale wallet
+                          Pick another wallet
                         </button>
                         <button
                           type="button"
@@ -885,18 +976,18 @@ export default function KrillBillDashboardPage() {
                               triggerAutopsy: false,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 text-left text-[#4da3ff] transition-colors duration-150 hover:text-white"
+                          className="inline-flex items-center gap-1.5 text-left text-[#479ffa] transition-colors duration-150 hover:text-white"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
-                          Re-run deterministic audit
+                          Refresh numbers
                         </button>
                         <a
                           href={`https://solscan.io/account/${audit.walletAddress}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[#4da3ff] transition-colors duration-150 hover:text-white"
+                          className="inline-flex items-center gap-1.5 text-[#479ffa] transition-colors duration-150 hover:text-white"
                         >
-                          Inspect on Solscan
+                          View on Solscan
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       </div>
@@ -906,10 +997,10 @@ export default function KrillBillDashboardPage() {
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <div className="text-[14px] font-medium text-white">
-                              Krill Shield mode
+                              Krill Shield
                             </div>
-                            <p className="mt-1 text-[13px] leading-[1.45] text-[#8a939e]">
-                              Block thin-pool and high-slippage fills across simulation and Jupiter Guard.
+                            <p className="mt-1 text-[13px] leading-[1.45] text-[#868f97]">
+                              Skip small pools and expensive trades in the test and on Jupiter.
                             </p>
                           </div>
                           <button
@@ -942,69 +1033,80 @@ export default function KrillBillDashboardPage() {
                         </div>
                       </div>
 
-                      {/* Clip Size Pill Controls */}
-                      <div className="border-t border-white/[0.08] pt-5 space-y-2.5">
-                        <div className="flex items-center justify-between text-[13px]">
-                          <span className="text-[#868f97]">Your clip size</span>
+                      {/* Simulation Capital Ledger */}
+                      <div className="border-t border-white/[0.08] pt-5 space-y-2.5 text-[13px]">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#868f97]">Amount per trade</span>
                           <span className="tnum font-semibold text-white">
-                            {formatUsd(clipSizeUsd)}
+                            {formatUsd(clipSizeUsd, true)}
                           </span>
                         </div>
-                        <div className="kb-tab-group w-full justify-between" role="radiogroup" aria-label="Clip size">
-                          {CLIP_STEPS.map((amt) => (
-                            <button
-                              key={amt}
-                              type="button"
-                              role="radio"
-                              aria-checked={clipSizeUsd === amt}
-                              data-active={clipSizeUsd === amt}
-                              onClick={() => handleParamsChange(latencySec, amt)}
-                              className="kb-tab tnum text-[13px]"
-                            >
-                              {formatUsd(amt, true)}
-                            </button>
-                          ))}
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#868f97]">Buys copied</span>
+                          <span className="tnum text-[#cccccc]">
+                            {audit.summary.buyCount}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#868f97]">Total spent</span>
+                          <span className="tnum text-[#cccccc]">
+                            {formatUsd(audit.summary.totalDeployedUsd, true)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#868f97]">Amount sold</span>
+                          <span className="tnum text-[#cccccc]">
+                            {formatUsd(audit.summary.closedCostBasisUsd, true)}
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Wallet Telemetry */}
+                    {/* Wallet Stats */}
                     <div className="border-t border-white/[0.08] pt-6 space-y-3 text-[13px]">
                       <h2 className="text-[16px] font-semibold text-white">
-                        Wallet telemetry
+                        Wallet stats
                       </h2>
-                      <div className="space-y-2.5 text-[#8a939e]">
+                      <div className="space-y-2.5 text-[#868f97]">
                         <div className="flex items-center justify-between">
-                          <span>Copyability</span>
+                          <span>Copy score</span>
                           <span className="tnum font-semibold text-white">
                             {Math.round(audit.breakdown.score)} / 100
                           </span>
                         </div>
+                        {audit.reputation && (
+                          <div className="flex items-center justify-between">
+                            <span>History score</span>
+                            <span className="tnum font-semibold text-[#479ffa]">
+                              {audit.reputation.reputationScore.toFixed(1)} / 100
+                            </span>
+                          </div>
+                        )}
                         <div className="flex items-center justify-between">
-                          <span>Swaps / round-trips</span>
-                          <span className="tnum text-[#cfd5db]">
+                          <span>Total / closed trades</span>
+                          <span className="tnum text-[#cccccc]">
                             {audit.summary.totalTrades} /{' '}
                             {audit.summary.matchedRoundTrips}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span>Median hold</span>
-                          <span className="tnum text-[#cfd5db]">
+                          <span>Typical hold time</span>
+                          <span className="tnum text-[#cccccc]">
                             {formatHoldMinutes(
                               audit.breakdown.medianHoldMinutes
                             )}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span>Thin pools (&lt;$100k)</span>
-                          <span className="tnum text-[#cfd5db]">
+                          <span>Small pools (&lt;$100k)</span>
+                          <span className="tnum text-[#cccccc]">
                             {formatPct(audit.breakdown.thinPoolTradePct)}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Whale Autopsy Companion Block */}
+                    {/* AI Breakdown Companion Block */}
                     <div className="kb-surface p-5 space-y-3.5">
                       <div className="flex items-center gap-3">
                         {activeShield ? (
@@ -1016,24 +1118,24 @@ export default function KrillBillDashboardPage() {
                         )}
                         <div className="min-w-0">
                           <div className="text-[14px] font-semibold text-white">
-                            Whale Autopsy
+                            AI Breakdown
                           </div>
-                          <p className="truncate text-[13px] text-[#8a939e]">
+                          <p className="truncate text-[13px] text-[#868f97]">
                             {autopsyLoading
-                              ? 'Analyzing whale fills…'
+                              ? 'Reading trade history…'
                               : activeShield
-                                ? 'Krill Shield armed'
+                                ? 'Krill Shield on'
                                 : autopsy
                                   ? autopsy.archetype.replace(/_/g, ' ')
-                                  : 'Ready for forensic memo'}
+                                  : 'Ready to summarize'}
                           </p>
                         </div>
                       </div>
 
-                      <p className="text-[13px] leading-[1.5] text-[#cfd5db]">
+                      <p className="text-[13px] leading-[1.5] text-[#cccccc]">
                         {autopsy
                           ? autopsy.headline
-                          : 'Open AI Autopsy for a full forensic memo, archetype breakdown, and Forensic Desk Q&A.'}
+                          : 'Open AI Breakdown for a plain-English summary of how this wallet trades and what limits to set.'}
                       </p>
 
                       <button
@@ -1041,7 +1143,7 @@ export default function KrillBillDashboardPage() {
                         onClick={() => setActiveTab('autopsy')}
                         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#479ffa] transition-colors duration-150 hover:text-white"
                       >
-                        Open AI Autopsy
+                        Open AI Breakdown
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -1082,6 +1184,7 @@ export default function KrillBillDashboardPage() {
                 <TradeForensicsTable
                   trades={audit.trades}
                   shieldActive={Boolean(activeShield)}
+                  clipSizeUsd={clipSizeUsd}
                 />
               )}
 
@@ -1091,6 +1194,7 @@ export default function KrillBillDashboardPage() {
                   holdings={audit.holdings}
                   clipSizeUsd={clipSizeUsd}
                   activeShield={activeShield}
+                  onClipSizeChange={(amt) => handleParamsChange(latencySec, amt)}
                 />
               )}
             </main>

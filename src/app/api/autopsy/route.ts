@@ -4,6 +4,7 @@ import {
   createWhaleQuestionStream,
   runWhaleAutopsy,
 } from '@/lib/deepseek';
+import { recordAutopsyArchetype } from '@/lib/reputation';
 import type { AutopsyResponse, WalletAuditResponse } from '@/lib/types';
 
 export const maxDuration = 60;
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
     const autopsy = await runWhaleAutopsy(body.audit, {
       forceRefresh: Boolean(body.forceRefresh),
     });
+    void recordAutopsyArchetype(body.audit.walletAddress, autopsy.archetype);
     return NextResponse.json(autopsy);
   } catch (err) {
     const message =

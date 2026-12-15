@@ -30,7 +30,7 @@ interface EquityDecayChartProps {
 }
 
 const LATENCY_PRESETS = [2, 5, 10, 30, 60];
-const CLIP_PRESETS = [250, 1000, 2500, 5000];
+const CLIP_PRESETS = [10, 25, 50, 100];
 
 interface TooltipPayloadEntry {
   dataKey?: string;
@@ -63,32 +63,32 @@ function EquityTooltip({
       </div>
       <div className="space-y-1.5 text-[13px]">
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 text-[#cfd5db]">
-            <span className="h-2 w-2 rounded-full bg-[#4da3ff]" />
-            Whale PnL
+          <span className="inline-flex items-center gap-2 text-[#cccccc]">
+            <span className="h-2 w-2 rounded-full bg-[#479ffa]" />
+            Whale profit
           </span>
           <span className="tnum font-semibold text-white">
             {formatSignedUsd(whaleVal)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 text-[#cfd5db]">
-            <span className="h-2 w-2 rounded-full bg-[#ff8547]" />
-            Krill (+{latencySec}s)
+          <span className="inline-flex items-center gap-2 text-[#cccccc]">
+            <span className="h-2 w-2 rounded-full bg-[#ffa16c]" />
+            Your profit (+{latencySec}s)
           </span>
           <span
             className={`tnum font-semibold ${
-              krillVal >= 0 ? 'text-[#34d399]' : 'text-[#f26d7d]'
+              krillVal >= 0 ? 'text-[#4ebe96]' : 'text-[#e06c75]'
             }`}
           >
             {formatSignedUsd(krillVal)}
           </span>
         </div>
         <div className="mt-2 flex items-center justify-between gap-4 border-t border-white/[0.08] pt-1.5 text-[12px]">
-          <span className="text-[#8a939e]">Execution drag</span>
+          <span className="text-[#868f97]">Lost to delay</span>
           <span
             className={`tnum font-medium ${
-              delta < 0 ? 'text-[#f26d7d]' : 'text-[#34d399]'
+              delta < 0 ? 'text-[#e06c75]' : 'text-[#4ebe96]'
             }`}
           >
             {formatSignedUsd(delta)}
@@ -115,26 +115,36 @@ function DecayTooltip({
       <div className="mb-2 flex items-center justify-between border-b border-white/[0.08] pb-1.5 text-[12px]">
         <span className="font-medium text-white">
           {pt.latencySec === 0
-            ? 'Whale baseline (0s)'
-            : `Copy latency: +${pt.latencySec}s`}
+            ? 'Same time as whale (0s)'
+            : `${pt.latencySec}s late`}
         </span>
-        <span className="tnum text-[#8a939e]">
-          {Math.round(pt.avgSlippageBps)} bps slip
+        <span className="tnum text-[#868f97]">
+          {(pt.avgSlippageBps / 100).toFixed(2)}% slippage
         </span>
       </div>
       <div className="space-y-1.5 text-[13px]">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#8a939e]">Simulated PnL</span>
+          <span className="text-[#868f97]">Your profit</span>
           <span
             className={`tnum font-semibold ${
-              pt.krillPnlUsd >= 0 ? 'text-[#34d399]' : 'text-[#f26d7d]'
+              pt.krillPnlUsd >= 0 ? 'text-[#4ebe96]' : 'text-[#e06c75]'
             }`}
           >
             {formatSignedUsd(pt.krillPnlUsd)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#8a939e]">Alpha retained</span>
+          <span className="text-[#868f97]">Return on sold</span>
+          <span
+            className={`tnum font-semibold ${
+              pt.krillRoiPct >= 0 ? 'text-[#4ebe96]' : 'text-[#e06c75]'
+            }`}
+          >
+            {formatPct(pt.krillRoiPct, true)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[#868f97]">Profit kept</span>
           <span className="tnum font-semibold text-white">
             {formatPct(pt.alphaRetentionPct)}
           </span>
@@ -174,14 +184,14 @@ export function EquityDecayChart({
 
   const pnlGap = summary.krillRealizedPnlUsd - summary.whaleRealizedPnlUsd;
   const latPct = ((draftLatency - 1) / (60 - 1)) * 100;
-  const clipPct = ((draftClip - 100) / (10000 - 100)) * 100;
+  const clipPct = Math.max(0, Math.min(100, ((draftClip - 10) / (100 - 10)) * 100));
 
   return (
     <section className="space-y-5 border-b border-white/[0.08] pb-8">
       {/* Direct Heading + Segmented Mode Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="fey-heading text-[20px] text-white">
-          Whale vs. Krill reality curve
+          Whale profit vs. your profit
         </h2>
 
         <div className="kb-tab-group" role="tablist" aria-label="Chart view">
@@ -193,7 +203,7 @@ export function EquityDecayChart({
             onClick={() => setTab('equity')}
             className="kb-tab text-[13px]"
           >
-            Equity curve
+            Profit over time
           </button>
           <button
             type="button"
@@ -203,7 +213,7 @@ export function EquityDecayChart({
             onClick={() => setTab('decay')}
             className="kb-tab text-[13px]"
           >
-            Latency decay
+            Cost of waiting
           </button>
         </div>
       </div>
@@ -211,9 +221,20 @@ export function EquityDecayChart({
       {/* Open Telemetry Strip (No Nested Card Boxes) */}
       <div className="grid grid-cols-1 gap-4 border-y border-white/[0.08] py-4 sm:grid-cols-3 sm:divide-x sm:divide-white/[0.08]">
         <div>
-          <div className="flex items-center gap-2 text-[13px] text-[#8a939e]">
-            <span className="h-2 w-2 rounded-full bg-[#4da3ff]" />
-            Whale cumulative
+          <div className="flex items-center justify-between gap-2 text-[13px] text-[#868f97]">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#479ffa]" />
+              Whale total
+            </span>
+            {summary.closedCostBasisUsd > 0 && (
+              <span
+                className={`tnum font-medium ${
+                  summary.whaleRoiPct >= 0 ? 'text-[#4ebe96]' : 'text-[#e06c75]'
+                }`}
+              >
+                {formatPct(summary.whaleRoiPct, true)}
+              </span>
+            )}
           </div>
           <div className="tnum mt-1 text-[22px] font-bold tracking-[-0.04em] text-white">
             {formatSignedUsd(summary.whaleRealizedPnlUsd, true)}
@@ -221,15 +242,26 @@ export function EquityDecayChart({
         </div>
 
         <div className="sm:pl-5">
-          <div className="flex items-center gap-2 text-[13px] text-[#8a939e]">
-            <span className="h-2 w-2 rounded-full bg-[#ff8547]" />
-            Krill sim (+{latencySec}s)
+          <div className="flex items-center justify-between gap-2 text-[13px] text-[#868f97]">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#ffa16c]" />
+              Your total ({latencySec}s late)
+            </span>
+            {summary.closedCostBasisUsd > 0 && (
+              <span
+                className={`tnum font-medium ${
+                  summary.krillRoiPct >= 0 ? 'text-[#4ebe96]' : 'text-[#e06c75]'
+                }`}
+              >
+                {formatPct(summary.krillRoiPct, true)}
+              </span>
+            )}
           </div>
           <div
             className={`tnum mt-1 text-[22px] font-bold tracking-[-0.04em] ${
               summary.krillRealizedPnlUsd >= 0
-                ? 'text-[#34d399]'
-                : 'text-[#f26d7d]'
+                ? 'text-[#4ebe96]'
+                : 'text-[#e06c75]'
             }`}
           >
             {formatSignedUsd(summary.krillRealizedPnlUsd, true)}
@@ -237,15 +269,15 @@ export function EquityDecayChart({
         </div>
 
         <div className="sm:pl-5">
-          <div className="flex items-center justify-between text-[13px] text-[#8a939e]">
-            <span>Execution drag</span>
-            <span className="tnum text-[#ff8547]">
-              {formatPct(summary.alphaDecayPct)} decay
+          <div className="flex items-center justify-between text-[13px] text-[#868f97]">
+            <span>Lost to delay</span>
+            <span className="tnum text-[#ffa16c]">
+              {formatPct(summary.alphaDecayPct)} lost
             </span>
           </div>
           <div
             className={`tnum mt-1 text-[22px] font-bold tracking-[-0.04em] ${
-              pnlGap < 0 ? 'text-[#f26d7d]' : 'text-[#34d399]'
+              pnlGap < 0 ? 'text-[#e06c75]' : 'text-[#4ebe96]'
             }`}
           >
             {formatSignedUsd(pnlGap, true)}
@@ -258,12 +290,12 @@ export function EquityDecayChart({
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="inline-flex items-center gap-1.5 text-[#cfd5db]">
-                <Clock className="h-3.5 w-3.5 text-[#ff8547]" />
-                Copy latency
+              <span className="inline-flex items-center gap-1.5 text-[#cccccc]">
+                <Clock className="h-3.5 w-3.5 text-[#ffa16c]" />
+                How late you buy
               </span>
-              <span className="tnum font-semibold text-[#ff8547]">
-                +{draftLatency}s
+              <span className="tnum font-semibold text-[#ffa16c]">
+                {draftLatency}s late
               </span>
             </div>
             <input
@@ -277,12 +309,12 @@ export function EquityDecayChart({
               onTouchEnd={() => commitParams(draftLatency, draftClip)}
               onKeyUp={() => commitParams(draftLatency, draftClip)}
               style={{
-                background: `linear-gradient(to right, #ff8547 0%, #ff8547 ${latPct}%, rgba(255,255,255,0.12) ${latPct}%, rgba(255,255,255,0.12) 100%)`,
+                background: `linear-gradient(to right, #ffa16c 0%, #ffa16c ${latPct}%, rgba(255,255,255,0.12) ${latPct}%, rgba(255,255,255,0.12) 100%)`,
               }}
               className="fey-slider w-full"
-              aria-label="Copy latency in seconds"
+              aria-label="Entry delay in seconds"
             />
-            <div className="kb-tab-group" role="radiogroup" aria-label="Latency presets">
+            <div className="kb-tab-group" role="radiogroup" aria-label="Entry delay presets">
               {LATENCY_PRESETS.map((preset) => (
                 <button
                   key={preset}
@@ -296,7 +328,7 @@ export function EquityDecayChart({
                   }}
                   className="kb-tab tnum text-[12px]"
                 >
-                  {preset}s
+                  +{preset}s
                 </button>
               ))}
             </div>
@@ -304,31 +336,31 @@ export function EquityDecayChart({
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="inline-flex items-center gap-1.5 text-[#cfd5db]">
-                <DollarSign className="h-3.5 w-3.5 text-[#4da3ff]" />
-                Your clip size
+              <span className="inline-flex items-center gap-1.5 text-[#cccccc]">
+                <DollarSign className="h-3.5 w-3.5 text-[#479ffa]" />
+                Amount per trade
               </span>
               <span className="tnum font-semibold text-white">
-                {formatUsd(draftClip)}
+                {formatUsd(draftClip, true)} / trade
               </span>
             </div>
             <input
               type="range"
-              min={100}
-              max={10000}
-              step={100}
+              min={10}
+              max={100}
+              step={5}
               value={draftClip}
               onChange={(e) => setDraftClip(Number(e.target.value))}
               onMouseUp={() => commitParams(draftLatency, draftClip)}
               onTouchEnd={() => commitParams(draftLatency, draftClip)}
               onKeyUp={() => commitParams(draftLatency, draftClip)}
               style={{
-                background: `linear-gradient(to right, #4da3ff 0%, #4da3ff ${clipPct}%, rgba(255,255,255,0.12) ${clipPct}%, rgba(255,255,255,0.12) 100%)`,
+                background: `linear-gradient(to right, #479ffa 0%, #479ffa ${clipPct}%, rgba(255,255,255,0.12) ${clipPct}%, rgba(255,255,255,0.12) 100%)`,
               }}
               className="fey-slider w-full"
-              aria-label="Your clip size in USD"
+              aria-label="Amount per trade in USD"
             />
-            <div className="kb-tab-group" role="radiogroup" aria-label="Clip presets">
+            <div className="kb-tab-group" role="radiogroup" aria-label="Amount per trade presets">
               {CLIP_PRESETS.map((preset) => (
                 <button
                   key={preset}
@@ -355,8 +387,8 @@ export function EquityDecayChart({
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[14px] bg-[#0b0b0b]/75 backdrop-blur-[2px]">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121212] px-4 py-1.5 text-[13px] text-white">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ff8547]" />
-              Re-simulating fills…
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ffa16c]" />
+              Updating numbers…
             </div>
           </div>
         )}
@@ -442,8 +474,8 @@ export function EquityDecayChart({
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-[#8a939e]">
-              No matched round-trip trades available to plot an equity curve for this wallet.
+            <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-[#868f97]">
+              Not enough closed trades yet to draw a profit chart for this wallet.
             </div>
           )
         ) : (
@@ -463,7 +495,7 @@ export function EquityDecayChart({
                 tick={{ fill: '#8a939e', fontSize: 12 }}
                 axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
                 tickLine={false}
-                tickFormatter={(v) => (v === 0 ? '0s base' : `+${v}s`)}
+                tickFormatter={(v) => (v === 0 ? 'Whale (0s)' : `+${v}s`)}
                 dy={6}
               />
               <YAxis
@@ -528,8 +560,8 @@ export function EquityDecayChart({
                     : 'border-white/[0.08] bg-[#121212] hover:border-white/25'
                 }`}
               >
-                <div className="tnum text-[12px] text-[#8a939e]">
-                  {pt.latencySec === 0 ? '0s base' : `+${pt.latencySec}s`}
+                <div className="tnum text-[12px] text-[#868f97]">
+                  {pt.latencySec === 0 ? 'Whale (0s)' : `+${pt.latencySec}s`}
                 </div>
                 <div
                   className={`tnum mt-0.5 text-[14px] font-semibold ${
@@ -549,17 +581,17 @@ export function EquityDecayChart({
       )}
 
       {/* Attribution Line */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#8a939e]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#868f97]">
         <span>
-          Deterministic simulation from onchain swap fills and 1m pool candles.
+          Replayed from real trades and 1-minute prices.
         </span>
         <span>
-          OHLCV &amp; fills via{' '}
+          Market &amp; onchain data powered by{' '}
           <a
             href="https://www.coingecko.com/en/api"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white underline decoration-[#ff8547] underline-offset-4 transition-colors duration-150 hover:text-[#ff8547]"
+            className="text-white underline decoration-[#ffa16c] underline-offset-4 transition-colors duration-150 hover:text-[#ffa16c]"
           >
             CoinGecko API
           </a>

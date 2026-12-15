@@ -209,9 +209,9 @@ function deriveDeterministicFallback(
   const minPoolLiquidityUsd =
     breakdown.thinPoolTradePct > 30 ? 150_000 : 75_000;
   const maxClipUsd = clamp(
-    Math.round((summary.avgPoolLiquidityUsd * 0.002) / 25) * 25,
-    25,
-    500
+    Math.round((summary.avgPoolLiquidityUsd * 0.0002) / 5) * 5,
+    10,
+    100
   );
 
   return {
@@ -264,9 +264,9 @@ function normalizeAutopsy(
       5_000_000
     ),
     maxClipUsd: clamp(
-      Number(rawShield.maxClipUsd ?? fallback.krillShield.maxClipUsd) || 250,
-      25,
-      50_000
+      Number(rawShield.maxClipUsd ?? fallback.krillShield.maxClipUsd) || 50,
+      10,
+      100
     ),
     maxSlippageBps: clamp(
       Number(rawShield.maxSlippageBps ?? fallback.krillShield.maxSlippageBps) ||

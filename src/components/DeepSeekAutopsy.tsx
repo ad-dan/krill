@@ -65,9 +65,9 @@ const ARCHETYPE_META: Record<
 };
 
 const QUICK_QUESTIONS = [
-  'Why did simulated PnL diverge from the whale?',
-  'What clip size and latency limit is safest here?',
-  'Are thin pools creating exit-liquidity risk?',
+  'Why was my profit different from the whale?',
+  'What trade size and wait time is safest here?',
+  'Are small pools making this wallet risky to copy?',
 ];
 
 export function DeepSeekAutopsy({
@@ -212,10 +212,10 @@ export function DeepSeekAutopsy({
           )}
           <div>
             <h1 className="fey-heading text-[26px] text-white">
-              Whale autopsy
+              AI Breakdown
             </h1>
-            <p className="mt-0.5 text-[14px] text-[#8a939e]">
-              Explains deterministic CoinGecko and Jupiter metrics without fabricating numbers.
+            <p className="mt-0.5 text-[14px] text-[#868f97]">
+              Reads this wallet&apos;s CoinGecko and Jupiter numbers to explain how it trades.
             </p>
           </div>
         </div>
@@ -235,19 +235,19 @@ export function DeepSeekAutopsy({
             {loading ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Analyzing…
+                Writing summary…
               </>
             ) : autopsy ? (
-              'Re-run autopsy'
+              'Refresh summary'
             ) : (
-              'Generate autopsy'
+              'Write summary'
             )}
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="border-l-2 border-[#f26d7d] bg-[#121212] px-4 py-3 text-[14px] text-[#ffc4cb]">
+        <div className="border-l-2 border-[#e06c75] bg-[#121212] px-4 py-3 text-[14px] text-[#ffc4cb]">
           {error}
         </div>
       )}
@@ -256,10 +256,10 @@ export function DeepSeekAutopsy({
         <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
           <MoeWhaleIcon size={60} />
           <p className="text-[15px] font-semibold text-white">
-            Analyzing whale execution profile…
+            Reading this wallet&apos;s trade history…
           </p>
-          <p className="text-[14px] text-[#8a939e]">
-            Classifying archetype and synthesizing Krill Shield guardrails.
+          <p className="text-[14px] text-[#868f97]">
+            Working out what kind of trader this is and setting safety limits.
           </p>
         </div>
       ) : autopsy ? (
@@ -325,13 +325,13 @@ export function DeepSeekAutopsy({
                   <MoeTurtleIcon size={38} />
                   <div>
                     <div className="flex items-center gap-1.5 text-[15px] font-semibold text-white">
-                      <Shield className="h-4 w-4 text-[#34d399]" />
-                      Krill Shield guardrails
+                      <Shield className="h-4 w-4 text-[#4ebe96]" />
+                      Krill Shield limits
                     </div>
-                    <div className="text-[13px] text-[#8a939e]">
+                    <div className="text-[13px] text-[#868f97]">
                       {isShieldApplied
-                        ? 'Armed, thin pools filtered'
-                        : 'Ready to enforce on sim and Jupiter'}
+                        ? 'On, small pools skipped'
+                        : 'Skip risky pools in tests and on Jupiter'}
                     </div>
                   </div>
                 </div>
@@ -339,32 +339,32 @@ export function DeepSeekAutopsy({
 
               <div className="grid grid-cols-2 gap-4 border-y border-white/[0.08] py-4 text-[13px]">
                 <div>
-                  <div className="text-[#8a939e]">Max latency</div>
+                  <div className="text-[#868f97]">Max wait time</div>
                   <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
                     ≤ {autopsy.krillShield.maxLatencySec}s
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#8a939e]">Min pool liquidity</div>
+                  <div className="text-[#868f97]">Smallest pool</div>
                   <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
                     ≥ {formatUsd(autopsy.krillShield.minPoolLiquidityUsd, true)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#8a939e]">Max clip size</div>
+                  <div className="text-[#868f97]">Max per trade</div>
                   <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
-                    ≤ {formatUsd(autopsy.krillShield.maxClipUsd)}
+                    ≤ {formatUsd(autopsy.krillShield.maxClipUsd, true)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#8a939e]">Max slippage</div>
+                  <div className="text-[#868f97]">Max slippage</div>
                   <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
-                    ≤ {autopsy.krillShield.maxSlippageBps} bps
+                    ≤ {(autopsy.krillShield.maxSlippageBps / 100).toFixed(2)}%
                   </div>
                 </div>
               </div>
 
-              <p className="text-[13px] leading-[1.55] text-[#8a939e]">
+              <p className="text-[13px] leading-[1.55] text-[#868f97]">
                 {autopsy.krillShield.rationale}
               </p>
             </div>
@@ -376,19 +376,19 @@ export function DeepSeekAutopsy({
               }
               className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14px] font-semibold transition-colors duration-150 ${
                 isShieldApplied
-                  ? 'border border-[#f26d7d]/60 bg-transparent text-[#f26d7d] hover:bg-[#f26d7d]/10'
+                  ? 'border border-[#e06c75]/60 bg-transparent text-[#e06c75] hover:bg-[#e06c75]/10'
                   : 'kb-btn-primary'
               }`}
             >
               {isShieldApplied ? (
                 <>
                   <ShieldOff className="h-4 w-4" />
-                  Disarm Krill Shield
+                  Turn off Krill Shield
                 </>
               ) : (
                 <>
                   <ShieldCheck className="h-4 w-4" />
-                  Arm Krill Shield
+                  Turn on Krill Shield
                 </>
               )}
             </button>
@@ -397,17 +397,17 @@ export function DeepSeekAutopsy({
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
           <MoeWhaleIcon size={56} />
-          <p className="text-[14px] text-[#8a939e]">
-            Click <strong className="text-white">Generate autopsy</strong> to classify this whale and synthesize Krill Shield guardrails.
+          <p className="text-[14px] text-[#868f97]">
+            Click <strong className="text-white">Write summary</strong> to see how this wallet trades and get suggested safety limits.
           </p>
         </div>
       )}
 
-      {/* Forensic Desk Q&A */}
+      {/* Ask About This Wallet */}
       <div className="border-t border-white/[0.08] pt-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-[16px] font-semibold text-white">
-            Ask the forensic desk
+            Ask about this wallet
           </h3>
           <div className="flex flex-wrap gap-2">
             {QUICK_QUESTIONS.map((q) => (
@@ -459,7 +459,7 @@ export function DeepSeekAutopsy({
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about latency decay, pool depth, or specific trade risks…"
+            placeholder="Ask why profit dropped, how big the pools are, or if a trade looks risky…"
             disabled={qaLoading}
             className="kb-input h-11 flex-1 px-4 text-[14px] placeholder:text-[#8a939e]"
           />

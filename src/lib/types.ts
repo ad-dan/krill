@@ -12,6 +12,7 @@ export interface WhaleCandidate {
   sellCount: number;
   totalVolumeUsd: number;
   explorerUrl?: string;
+  reputation?: WhaleReputation | null;
 }
 
 export interface RawWalletTrade {
@@ -92,6 +93,7 @@ export interface DecayPoint {
   latencySec: number;
   whalePnlUsd: number;
   krillPnlUsd: number;
+  krillRoiPct: number;
   alphaRetentionPct: number;
   avgSlippageBps: number;
 }
@@ -118,9 +120,14 @@ export interface CopyabilityBreakdown {
 
 export interface AuditSummary {
   totalTrades: number;
+  buyCount: number;
   matchedRoundTrips: number;
+  totalDeployedUsd: number;
+  closedCostBasisUsd: number;
   whaleRealizedPnlUsd: number;
   krillRealizedPnlUsd: number;
+  whaleRoiPct: number;
+  krillRoiPct: number;
   alphaDecayPct: number;
   winRatePct: number;
   avgPoolLiquidityUsd: number;
@@ -137,7 +144,62 @@ export interface WalletAuditResponse {
   equitySeries: EquityPoint[];
   trades: SimulatedTrade[];
   holdings: HoldingPosition[];
+  reputation?: WhaleReputation | null;
   warnings?: string[];
+}
+
+export type ReputationConfidenceTier = 'UNPROVEN' | 'PROVISIONAL' | 'ESTABLISHED';
+
+export interface ReputationSnapshot {
+  id: number;
+  copyabilityScore: number;
+  verdict: CopyabilityVerdict;
+  alphaDecayPct: number;
+  medianHoldMin: number;
+  thinPoolPct: number;
+  avgLiquidityUsd: number;
+  whalePnlUsd: number;
+  krillPnlUsd: number;
+  totalTrades: number;
+  tradeSpanHours: number;
+  source: 'user_audit' | 'daily_cron';
+  auditedAt: string;
+}
+
+export interface WhaleReputation {
+  walletAddress: string;
+  reputationScore: number; // 0-100 rolling score
+  confidenceTier: ReputationConfidenceTier;
+  latestCopyabilityScore: number;
+  latestVerdict: CopyabilityVerdict;
+  latestArchetype: WhaleArchetype | null;
+  latestAlphaDecayPct: number;
+  latestMedianHoldMin: number;
+  latestThinPoolPct: number;
+  latestAvgLiquidityUsd: number;
+  latestWhalePnlUsd: number;
+  latestKrillPnlUsd: number;
+  latestTradeSpanHours: number;
+  primaryTokenSymbol: string | null;
+  auditCount: number;
+  dailyCronCount: number;
+  toxicFlagCount: number;
+  firstSeenAt: string;
+  lastAuditedAt: string;
+  history?: ReputationSnapshot[];
+}
+
+export interface ReputationLeaderboardResponse {
+  whales: WhaleReputation[];
+  stats: {
+    totalTracked: number;
+    copyableCount: number;
+    cautionCount: number;
+    toxicCount: number;
+    lastUpdatedAt: string | null;
+  };
+  configured: boolean;
+  fetchedAt: string;
 }
 
 export type WhaleArchetype =

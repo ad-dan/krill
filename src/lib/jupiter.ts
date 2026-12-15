@@ -175,7 +175,7 @@ export async function evaluateJupiterGuard(
   if (shield) {
     if (clipSizeUsd > shield.maxClipUsd) {
       violations.push(
-        `Clip size ($${clipSizeUsd.toLocaleString()}) exceeds Krill Shield cap ($${shield.maxClipUsd.toLocaleString()}).`
+        `Trade amount ($${clipSizeUsd.toLocaleString()}) exceeds Krill Shield cap ($${shield.maxClipUsd.toLocaleString()} / trade).`
       );
     }
     if (quote.priceImpactBps > shield.maxSlippageBps) {
@@ -194,7 +194,7 @@ export async function evaluateJupiterGuard(
     }
   } else if (quote.priceImpactBps > 200) {
     violations.push(
-      `High live Jupiter price impact (${quote.priceImpactPct.toFixed(2)}%). Consider reducing clip size.`
+      `High live Jupiter price impact (${quote.priceImpactPct.toFixed(2)}%). Consider reducing trade amount.`
     );
   }
 
