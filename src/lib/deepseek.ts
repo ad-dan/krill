@@ -3,9 +3,16 @@ import type {
   AutopsyQuestionResponse,
   AutopsyResponse,
   KrillShield,
+  SimulatedTrade,
   WalletAuditResponse,
   WhaleArchetype,
 } from './types';
+
+const DEFAULT_FREE_MODEL = 'liquid/lfm-3-1.7b:free';
+const AUTOPSY_CACHE_TTL_MS = 12 * 60 * 1000; // 12 minutes
+const AUTOPSY_CACHE_MAX_ENTRIES = 200;
+const AUTOPSY_TIMEOUT_MS = 12_000;
+const QA_TIMEOUT_MS = 15_000;
 
 const VALID_ARCHETYPES: WhaleArchetype[] = [
   'SNIPER_SHARK',
@@ -14,51 +21,150 @@ const VALID_ARCHETYPES: WhaleArchetype[] = [
   'DEEP_WATER_WHALE',
 ];
 
+let cachedClient: OpenAI | null = null;
+let cachedClientKey = '';
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+const autopsyCache = new Map<string, CacheEntry<AutopsyResponse>>();
+const inFlightAutopsy = new Map<string, Promise<AutopsyResponse>>();
+
 function getLlmClient(): OpenAI {
-  const apiKey = process.env.LLM_API_KEY;
+  const apiKey = process.env.LLM_API_KEY?.trim();
   if (!apiKey) {
     throw new Error('LLM_API_KEY is not configured in environment.');
   }
-  return new OpenAI({
-    apiKey,
-    baseURL: process.env.LLM_BASE_URL || 'https://openrouter.ai/api/v1',
-    defaultHeaders: {
-      'HTTP-Referer': 'https://krill.solana.app',
-      'X-Title': 'Krill - Solana Copy-Trade Reality Check',
-    },
-  });
+  const baseURL = (
+    process.env.LLM_BASE_URL || 'https://openrouter.ai/api/v1'
+  ).trim();
+  const clientKey = `${baseURL}::${apiKey.length}:${apiKey.slice(-6)}`;
+
+  if (!cachedClient || cachedClientKey !== clientKey) {
+    cachedClient = new OpenAI({
+      apiKey,
+      baseURL,
+      defaultHeaders: {
+        'HTTP-Referer': 'https://krill.solana.app',
+        'X-Title': 'Krill - Solana Copy-Trade Reality Check',
+      },
+    });
+    cachedClientKey = clientKey;
+  }
+
+  return cachedClient;
 }
 
 function getCandidateModels(): string[] {
-  const models = [
+  const configured = [
     process.env.DEEPSEEK_MODEL,
     process.env.LLM_MODEL,
-    'meta/muse-ember-1.1:free',
-  ].filter((m): m is string => Boolean(m && m.trim()));
-  return Array.from(new Set(models));
+    process.env.LLM_FALLBACK_MODEL,
+    DEFAULT_FREE_MODEL,
+  ]
+    .map((m) => m?.trim())
+    .filter((m): m is string => Boolean(m));
+
+  return Array.from(new Set(configured));
+}
+
+function buildAutopsyCacheKey(audit: WalletAuditResponse): string {
+  const firstTx = audit.trades[0]?.txHash || 'none';
+  const lastTx = audit.trades[audit.trades.length - 1]?.txHash || 'none';
+  return `${audit.walletAddress}:${audit.summary.totalTrades}:${firstTx}:${lastTx}`;
+}
+
+function getCachedAutopsy(key: string): AutopsyResponse | null {
+  const hit = autopsyCache.get(key);
+  if (!hit) return null;
+  if (Date.now() > hit.expiresAt) {
+    autopsyCache.delete(key);
+    return null;
+  }
+  // Refresh LRU order
+  autopsyCache.delete(key);
+  autopsyCache.set(key, hit);
+  return hit.value;
+}
+
+function setCachedAutopsy(key: string, value: AutopsyResponse): void {
+  if (autopsyCache.size >= AUTOPSY_CACHE_MAX_ENTRIES) {
+    const oldestKey = autopsyCache.keys().next().value;
+    if (oldestKey) autopsyCache.delete(oldestKey);
+  }
+  autopsyCache.set(key, {
+    value,
+    expiresAt: Date.now() + AUTOPSY_CACHE_TTL_MS,
+  });
+}
+
+function selectRepresentativeTrades(trades: SimulatedTrade[]): SimulatedTrade[] {
+  if (trades.length <= 5) return trades;
+
+  const picked = new Map<string, SimulatedTrade>();
+  const add = (t: SimulatedTrade | undefined) => {
+    if (!t) return;
+    const key = `${t.txHash}:${t.kind}:${t.timestamp}`;
+    if (!picked.has(key)) picked.set(key, t);
+  };
+
+  // 2 worst slippage/drag trades
+  const byDrag = [...trades].sort((a, b) => b.totalDragBps - a.totalDragBps);
+  add(byDrag[0]);
+  add(byDrag[1]);
+
+  // 2 largest volume trades
+  const byVol = [...trades].sort((a, b) => b.whaleVolumeUsd - a.whaleVolumeUsd);
+  add(byVol[0]);
+  add(byVol[1]);
+
+  // 1 most recent trade
+  add(trades[0]);
+
+  return Array.from(picked.values()).slice(0, 5);
 }
 
 function buildCompactTelemetry(audit: WalletAuditResponse) {
   return {
-    walletAddress: audit.walletAddress,
-    summary: audit.summary,
-    breakdown: audit.breakdown,
-    decayCurve: audit.decayCurve,
-    topTradesSample: audit.trades.slice(0, 12).map((t) => ({
+    wallet: audit.walletAddress,
+    summary: {
+      totalTrades: audit.summary.totalTrades,
+      roundTrips: audit.summary.matchedRoundTrips,
+      whalePnlUsd: Number(audit.summary.whaleRealizedPnlUsd.toFixed(2)),
+      krillPnlUsd: Number(audit.summary.krillRealizedPnlUsd.toFixed(2)),
+      alphaDecayPct: Number(audit.summary.alphaDecayPct.toFixed(1)),
+      winRatePct: Number(audit.summary.winRatePct.toFixed(1)),
+      latencySec: audit.summary.latencySec,
+      clipSizeUsd: audit.summary.clipSizeUsd,
+      avgPoolLiquidityUsd: Math.round(audit.summary.avgPoolLiquidityUsd),
+    },
+    breakdown: {
+      score: audit.breakdown.score,
+      verdict: audit.breakdown.verdict,
+      medianHoldMin: Number(audit.breakdown.medianHoldMinutes.toFixed(1)),
+      thinPoolPct: Number(audit.breakdown.thinPoolTradePct.toFixed(1)),
+    },
+    decayCurve: audit.decayCurve.map((d) => ({
+      sec: d.latencySec,
+      krillPnlUsd: Number(d.krillPnlUsd.toFixed(2)),
+      retainedPct: Number(d.alphaRetentionPct.toFixed(1)),
+    })),
+    sampleTrades: selectRepresentativeTrades(audit.trades).map((t) => ({
       kind: t.kind,
-      tokenSymbol: t.tokenSymbol,
-      poolDex: t.poolDex,
-      poolLiquidityUsd: Math.round(t.poolLiquidityUsd),
-      whaleVolumeUsd: Math.round(t.whaleVolumeUsd),
-      latencyDriftBps: Math.round(t.latencyDriftBps),
-      slippageBps: Math.round(t.slippageBps),
+      token: t.tokenSymbol,
+      dex: t.poolDex,
+      poolLiqUsd: Math.round(t.poolLiquidityUsd),
+      volUsd: Math.round(t.whaleVolumeUsd),
+      dragBps: Math.round(t.totalDragBps),
       whalePnlUsd: Number(t.whalePnlUsd.toFixed(2)),
       krillPnlUsd: Number(t.krillPnlUsd.toFixed(2)),
     })),
-    topHoldings: audit.holdings.slice(0, 6).map((h) => ({
+    topHoldings: audit.holdings.slice(0, 4).map((h) => ({
       symbol: h.symbol,
       valueUsd: Math.round(h.valueUsd),
-      totalReserveUsd: h.totalReserveUsd ? Math.round(h.totalReserveUsd) : null,
+      reserveUsd: h.totalReserveUsd ? Math.round(h.totalReserveUsd) : null,
     })),
   };
 }
@@ -182,7 +288,7 @@ function normalizeAutopsy(
     ? parsed.keyFindings
         .map((x) => String(x).trim())
         .filter(Boolean)
-        .slice(0, 5)
+        .slice(0, 4)
     : fallback.keyFindings;
 
   return {
@@ -205,48 +311,37 @@ function normalizeAutopsy(
   };
 }
 
-export async function runWhaleAutopsy(
+async function generateWhaleAutopsyFresh(
   audit: WalletAuditResponse
 ): Promise<AutopsyResponse> {
   const client = getLlmClient();
   const telemetry = buildCompactTelemetry(audit);
 
   const systemPrompt = [
-    'You are DeepSeek Whale Autopsy ("Big Fat Fish") inside Krill, a Solana copy-trade forensic terminal.',
-    'STRICT RULE: Never invent, estimate, or hallucinate any market numbers. Cite ONLY numbers present in the JSON telemetry.',
-    'Return ONLY a single valid JSON object matching this schema:',
-    '{',
-    '  "archetype": "SNIPER_SHARK" | "MOMENTUM_ORCA" | "EXIT_LIQUIDITY_BAIT" | "DEEP_WATER_WHALE",',
-    '  "headline": "short punchy 6-12 word verdict",',
-    '  "verdict": "2-3 sentence forensic explanation citing exact decay %, hold time, and pool liquidity",',
-    '  "keyFindings": ["3 to 4 crisp bullet findings citing exact numbers from telemetry"],',
-    '  "reasoning": "concise step-by-step risk reasoning explaining why this archetype and shield were chosen",',
-    '  "krillShield": {',
-    '    "maxLatencySec": number,',
-    '    "minPoolLiquidityUsd": number,',
-    '    "maxClipUsd": number,',
-    '    "maxSlippageBps": number,',
-    '    "skipThinPools": boolean,',
-    '    "rationale": "1 sentence explaining the guardrail thresholds"',
-    '  }',
-    '}',
+    'You are Krill Whale Autopsy, a Solana copy-trade forensic analyst.',
+    'STRICT RULE: Never invent or estimate numbers. Cite ONLY numbers present in the JSON telemetry.',
+    'Return ONLY one valid JSON object (no markdown fences) with this exact schema:',
+    '{"archetype":"SNIPER_SHARK|MOMENTUM_ORCA|EXIT_LIQUIDITY_BAIT|DEEP_WATER_WHALE","headline":"6-10 word verdict","verdict":"2 concise sentences citing exact decay %, hold time, and pool liquidity","keyFindings":["3 short bullet findings with exact telemetry numbers"],"reasoning":"1-2 sentences explaining the archetype and shield choice","krillShield":{"maxLatencySec":number,"minPoolLiquidityUsd":number,"maxClipUsd":number,"maxSlippageBps":number,"skipThinPools":boolean,"rationale":"1 short sentence"}}',
   ].join('\n');
 
   let lastError: unknown;
   for (const model of getCandidateModels()) {
     try {
-      const completion = await client.chat.completions.create({
-        model,
-        temperature: 0.2,
-        max_tokens: 900,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          {
-            role: 'user',
-            content: `Analyze this verified Solana wallet audit telemetry and produce the Whale Autopsy JSON:\n${JSON.stringify(telemetry)}`,
-          },
-        ],
-      });
+      const completion = await client.chat.completions.create(
+        {
+          model,
+          temperature: 0.2,
+          max_tokens: 480,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            {
+              role: 'user',
+              content: `Telemetry:\n${JSON.stringify(telemetry)}`,
+            },
+          ],
+        },
+        { signal: AbortSignal.timeout(AUTOPSY_TIMEOUT_MS) }
+      );
 
       const content = completion.choices[0]?.message?.content || '';
       const parsed = extractJsonObject(content);
@@ -259,8 +354,73 @@ export async function runWhaleAutopsy(
     }
   }
 
-  console.error('LLM autopsy failed across models, using deterministic fallback:', lastError);
+  console.error(
+    'LLM autopsy failed across models, using deterministic fallback:',
+    lastError
+  );
   return deriveDeterministicFallback(audit, 'deterministic-fallback');
+}
+
+export async function runWhaleAutopsy(
+  audit: WalletAuditResponse,
+  options?: { forceRefresh?: boolean }
+): Promise<AutopsyResponse> {
+  const cacheKey = buildAutopsyCacheKey(audit);
+
+  if (!options?.forceRefresh) {
+    const cached = getCachedAutopsy(cacheKey);
+    if (cached) return cached;
+
+    const existing = inFlightAutopsy.get(cacheKey);
+    if (existing) return existing;
+  }
+
+  const promise = generateWhaleAutopsyFresh(audit)
+    .then((result) => {
+      // Only cache real LLM outputs so transient provider errors recover on retry
+      if (
+        result.modelUsed !== 'deterministic-fallback' &&
+        !result.modelUsed.endsWith('(fallback-parsed)')
+      ) {
+        setCachedAutopsy(cacheKey, result);
+      }
+      return result;
+    })
+    .finally(() => {
+      if (inFlightAutopsy.get(cacheKey) === promise) {
+        inFlightAutopsy.delete(cacheKey);
+      }
+    });
+
+  inFlightAutopsy.set(cacheKey, promise);
+  return promise;
+}
+
+function buildQaMessages(
+  audit: WalletAuditResponse,
+  autopsy: AutopsyResponse | null | undefined,
+  question: string
+) {
+  const telemetry = buildCompactTelemetry(audit);
+  const compactAutopsy = autopsy
+    ? {
+        archetype: autopsy.archetype,
+        headline: autopsy.headline,
+        verdict: autopsy.verdict,
+        krillShield: autopsy.krillShield,
+      }
+    : null;
+
+  const systemPrompt =
+    'You are the Krill Forensic Desk copilot. Answer concisely (2-4 sentences max) using ONLY the verified telemetry JSON. Never fabricate numbers; if the data does not contain the answer, say so directly.';
+
+  return [
+    { role: 'system' as const, content: systemPrompt },
+    {
+      role: 'user' as const,
+      content: `Telemetry:\n${JSON.stringify(telemetry)}\nAutopsy:\n${JSON.stringify(compactAutopsy)}\nQuestion: ${question}`,
+    },
+  ];
 }
 
 export async function askWhaleQuestion(
@@ -269,28 +429,19 @@ export async function askWhaleQuestion(
   question: string
 ): Promise<AutopsyQuestionResponse> {
   const client = getLlmClient();
-  const telemetry = buildCompactTelemetry(audit);
-
-  const systemPrompt = [
-    'You are the Krill Forensic Copilot (powered by the Big Fat Fish whale intelligence engine).',
-    'Answer the user question concisely (3-5 sentences max) using ONLY the verified telemetry JSON below.',
-    'Never fabricate numbers. If the telemetry does not contain the answer, say so directly.',
-  ].join(' ');
+  const messages = buildQaMessages(audit, autopsy, question);
 
   for (const model of getCandidateModels()) {
     try {
-      const completion = await client.chat.completions.create({
-        model,
-        temperature: 0.2,
-        max_tokens: 450,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          {
-            role: 'user',
-            content: `Telemetry:\n${JSON.stringify(telemetry)}\n\nPrevious Autopsy:\n${JSON.stringify(autopsy || null)}\n\nQuestion: ${question}`,
-          },
-        ],
-      });
+      const completion = await client.chat.completions.create(
+        {
+          model,
+          temperature: 0.2,
+          max_tokens: 320,
+          messages,
+        },
+        { signal: AbortSignal.timeout(QA_TIMEOUT_MS) }
+      );
 
       const answer =
         completion.choices[0]?.message?.content?.trim() ||
@@ -302,4 +453,74 @@ export async function askWhaleQuestion(
   }
 
   throw new Error('Unable to reach LLM provider for whale Q&A.');
+}
+
+export async function createWhaleQuestionStream(
+  audit: WalletAuditResponse,
+  autopsy: AutopsyResponse | null | undefined,
+  question: string
+): Promise<ReadableStream<Uint8Array>> {
+  const client = getLlmClient();
+  const messages = buildQaMessages(audit, autopsy, question);
+  const models = getCandidateModels();
+
+  let activeStream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk> | null =
+    null;
+  let activeModel = models[0] || DEFAULT_FREE_MODEL;
+  let lastError: unknown;
+
+  for (const model of models) {
+    try {
+      activeStream = await client.chat.completions.create(
+        {
+          model,
+          temperature: 0.2,
+          max_tokens: 320,
+          stream: true,
+          messages,
+        },
+        { signal: AbortSignal.timeout(QA_TIMEOUT_MS) }
+      );
+      activeModel = model;
+      break;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (!activeStream) {
+    const msg =
+      lastError instanceof Error
+        ? lastError.message
+        : 'Unable to reach LLM provider for whale Q&A.';
+    throw new Error(msg);
+  }
+
+  const encoder = new TextEncoder();
+  const streamSource = activeStream;
+
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (payload: Record<string, unknown>) => {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+      };
+
+      try {
+        send({ type: 'meta', modelUsed: activeModel });
+        for await (const chunk of streamSource) {
+          const delta = chunk.choices[0]?.delta?.content;
+          if (delta) {
+            send({ type: 'delta', text: delta });
+          }
+        }
+        send({ type: 'done' });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Streaming interrupted.';
+        send({ type: 'error', error: message });
+      } finally {
+        controller.close();
+      }
+    },
+  });
 }

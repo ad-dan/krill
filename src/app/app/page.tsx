@@ -111,29 +111,51 @@ export default function KrillBillDashboardPage() {
 
   const didAutoAuditRef = useRef(false);
   const auditRequestIdRef = useRef(0);
+  const autopsyRequestIdRef = useRef(0);
+  const autopsyCacheRef = useRef<Map<string, AutopsyResponse>>(new Map());
 
-  const fetchAutopsy = useCallback(async (targetAudit: WalletAuditResponse) => {
-    setAutopsyLoading(true);
-    setAutopsyError(null);
-    try {
-      const res = await fetch('/api/autopsy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audit: targetAudit }),
-      });
-      const data = (await res.json()) as AutopsyResponse & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to generate Whale Autopsy.');
+  const fetchAutopsy = useCallback(
+    async (targetAudit: WalletAuditResponse, forceRefresh = false) => {
+      const wallet = targetAudit.walletAddress;
+
+      if (!forceRefresh) {
+        const cached = autopsyCacheRef.current.get(wallet);
+        if (cached) {
+          setAutopsy(cached);
+          setAutopsyError(null);
+          return;
+        }
       }
-      setAutopsy(data);
-    } catch (err) {
-      setAutopsyError(
-        err instanceof Error ? err.message : 'Autopsy request failed.'
-      );
-    } finally {
-      setAutopsyLoading(false);
-    }
-  }, []);
+
+      const reqId = ++autopsyRequestIdRef.current;
+      setAutopsyLoading(true);
+      setAutopsyError(null);
+      try {
+        const res = await fetch('/api/autopsy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ audit: targetAudit, forceRefresh }),
+        });
+        const data = (await res.json()) as AutopsyResponse & { error?: string };
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to generate Whale Autopsy.');
+        }
+        if (reqId !== autopsyRequestIdRef.current) return;
+        autopsyCacheRef.current.set(wallet, data);
+        setAutopsy(data);
+      } catch (err) {
+        if (reqId !== autopsyRequestIdRef.current) return;
+        setAutopsyError(
+          err instanceof Error ? err.message : 'Autopsy request failed.'
+        );
+      } finally {
+        if (reqId === autopsyRequestIdRef.current) {
+          setAutopsyLoading(false);
+        }
+      }
+    },
+    []
+  );
 
   const runAudit = useCallback(
     async (opts: {
@@ -157,7 +179,8 @@ export default function KrillBillDashboardPage() {
       setAuditError(null);
 
       if (triggerAutopsy) {
-        setAutopsy(null);
+        const cached = autopsyCacheRef.current.get(walletAddress) ?? null;
+        setAutopsy(cached);
         setAutopsyError(null);
       }
 
@@ -182,9 +205,6 @@ export default function KrillBillDashboardPage() {
         if (reqId !== auditRequestIdRef.current) return;
 
         setAudit(data);
-        if (triggerAutopsy && data.summary.totalTrades > 0) {
-          void fetchAutopsy(data);
-        }
       } catch (err) {
         if (reqId !== auditRequestIdRef.current) return;
         setAuditError(
@@ -196,7 +216,7 @@ export default function KrillBillDashboardPage() {
         }
       }
     },
-    [fetchAutopsy]
+    []
   );
 
   const loadDiscover = useCallback(async () => {
@@ -232,6 +252,20 @@ export default function KrillBillDashboardPage() {
   useEffect(() => {
     void loadDiscover();
   }, [loadDiscover]);
+
+  // Lazy-load AI Whale Autopsy only when the user opens the AI Autopsy tab
+  useEffect(() => {
+    if (
+      activeTab === 'autopsy' &&
+      audit &&
+      audit.summary.totalTrades > 0 &&
+      !autopsy &&
+      !autopsyLoading &&
+      !autopsyError
+    ) {
+      void fetchAutopsy(audit, false);
+    }
+  }, [activeTab, audit, autopsy, autopsyLoading, autopsyError, fetchAutopsy]);
 
   const handleSelectWallet = (address: string) => {
     setActiveShield(null);
@@ -1032,12 +1066,13 @@ export default function KrillBillDashboardPage() {
               {/* TAB: AI AUTOPSY */}
               {activeTab === 'autopsy' && audit && (
                 <DeepSeekAutopsy
+                  key={audit.walletAddress}
                   audit={audit}
                   autopsy={autopsy}
                   loading={autopsyLoading}
                   error={autopsyError}
                   activeShield={activeShield}
-                  onRunAutopsy={() => void fetchAutopsy(audit)}
+                  onRunAutopsy={() => void fetchAutopsy(audit, Boolean(autopsy))}
                   onToggleShield={handleToggleShield}
                 />
               )}

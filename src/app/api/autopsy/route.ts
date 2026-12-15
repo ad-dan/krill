@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
-import { askWhaleQuestion, runWhaleAutopsy } from '@/lib/deepseek';
+import {
+  askWhaleQuestion,
+  createWhaleQuestionStream,
+  runWhaleAutopsy,
+} from '@/lib/deepseek';
 import type { AutopsyResponse, WalletAuditResponse } from '@/lib/types';
 
 export const maxDuration = 60;
@@ -8,6 +12,8 @@ interface AutopsyRequestBody {
   audit?: WalletAuditResponse;
   autopsy?: AutopsyResponse | null;
   question?: string;
+  stream?: boolean;
+  forceRefresh?: boolean;
 }
 
 export async function POST(request: Request) {
@@ -22,15 +28,34 @@ export async function POST(request: Request) {
     }
 
     if (typeof body.question === 'string' && body.question.trim().length > 0) {
+      const trimmedQuestion = body.question.trim();
+
+      if (body.stream) {
+        const sseStream = await createWhaleQuestionStream(
+          body.audit,
+          body.autopsy,
+          trimmedQuestion
+        );
+        return new Response(sseStream, {
+          headers: {
+            'Content-Type': 'text/event-stream; charset=utf-8',
+            'Cache-Control': 'no-cache, no-transform',
+            Connection: 'keep-alive',
+          },
+        });
+      }
+
       const qa = await askWhaleQuestion(
         body.audit,
         body.autopsy,
-        body.question.trim()
+        trimmedQuestion
       );
       return NextResponse.json(qa);
     }
 
-    const autopsy = await runWhaleAutopsy(body.audit);
+    const autopsy = await runWhaleAutopsy(body.audit, {
+      forceRefresh: Boolean(body.forceRefresh),
+    });
     return NextResponse.json(autopsy);
   } catch (err) {
     const message =

@@ -83,7 +83,7 @@ export function DeepSeekAutopsy({
   const [question, setQuestion] = useState('');
   const [qaLoading, setQaLoading] = useState(false);
   const [qaHistory, setQaHistory] = useState<
-    { q: string; a: string; model: string }[]
+    { q: string; a: string; model: string; streaming?: boolean }[]
   >([]);
   const [qaError, setQaError] = useState<string | null>(null);
 
@@ -94,6 +94,12 @@ export function DeepSeekAutopsy({
     setQaError(null);
     setQuestion('');
 
+    const itemIdx = qaHistory.length;
+    setQaHistory((prev) => [
+      ...prev,
+      { q: trimmed, a: '', model: '', streaming: true },
+    ]);
+
     try {
       const res = await fetch('/api/autopsy', {
         method: 'POST',
@@ -102,20 +108,88 @@ export function DeepSeekAutopsy({
           audit,
           autopsy,
           question: trimmed,
+          stream: true,
         }),
       });
-      const data = (await res.json()) as AutopsyQuestionResponse & {
-        error?: string;
-      };
+
+      const contentType = res.headers.get('content-type') || '';
+
       if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error || 'Failed to answer forensic question.');
       }
-      setQaHistory((prev) => [
-        ...prev,
-        { q: trimmed, a: data.answer, model: data.modelUsed },
-      ]);
+
+      if (contentType.includes('text/event-stream') && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let accText = '';
+        let accModel = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const events = buffer.split('\n\n');
+          buffer = events.pop() || '';
+
+          for (const rawEvent of events) {
+            const line = rawEvent
+              .split('\n')
+              .find((l) => l.startsWith('data: '));
+            if (!line) continue;
+            const payload = JSON.parse(line.slice(6)) as {
+              type: 'meta' | 'delta' | 'done' | 'error';
+              modelUsed?: string;
+              text?: string;
+              error?: string;
+            };
+
+            if (payload.type === 'meta' && payload.modelUsed) {
+              accModel = payload.modelUsed;
+            } else if (payload.type === 'delta' && payload.text) {
+              accText += payload.text;
+              const snapshotText = accText;
+              const snapshotModel = accModel;
+              setQaHistory((prev) =>
+                prev.map((item, idx) =>
+                  idx === itemIdx
+                    ? { ...item, a: snapshotText, model: snapshotModel }
+                    : item
+                )
+              );
+            } else if (payload.type === 'error') {
+              throw new Error(payload.error || 'Streaming interrupted.');
+            }
+          }
+        }
+
+        setQaHistory((prev) =>
+          prev.map((item, idx) =>
+            idx === itemIdx
+              ? {
+                  ...item,
+                  a: accText.trim() || 'No response returned from the model.',
+                  model: accModel,
+                  streaming: false,
+                }
+              : item
+          )
+        );
+      } else {
+        const data = (await res.json()) as AutopsyQuestionResponse;
+        setQaHistory((prev) =>
+          prev.map((item, idx) =>
+            idx === itemIdx
+              ? { ...item, a: data.answer, model: data.modelUsed, streaming: false }
+              : item
+          )
+        );
+      }
     } catch (err) {
       setQaError(err instanceof Error ? err.message : 'Question failed.');
+      setQaHistory((prev) => prev.filter((_, idx) => idx !== itemIdx));
     } finally {
       setQaLoading(false);
     }
@@ -361,7 +435,10 @@ export function DeepSeekAutopsy({
                 <div className="flex items-start gap-2.5">
                   <MoeWhaleIcon size={28} className="mt-0.5" />
                   <div className="leading-[1.55] text-[#cfd5db] whitespace-pre-wrap">
-                    {item.a}
+                    {item.a || (item.streaming ? 'Thinking…' : '')}
+                    {item.streaming && (
+                      <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-[#ff8547] align-middle" />
+                    )}
                   </div>
                 </div>
               </div>
