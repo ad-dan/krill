@@ -1,17 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#191919"/>
-  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#525252" stroke-opacity="0.6" stroke-width="1.5"/>
-  <!-- Minimal eyeless moe krill: plump C-curve, twin antennae, round tail fan, soft blush -->
-  <path d="M23 19C17.5 14.5 13 14.5 10.5 17.5" stroke="#FFA16C" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M26 16C23 11.5 18.5 10.5 15.5 12" stroke="#FFBC94" stroke-width="2" stroke-linecap="round"/>
-  <!-- Cute rounded tail fan -->
-  <ellipse cx="45.5" cy="45.5" rx="5" ry="3.2" transform="rotate(-18 45.5 45.5)" fill="#FF7E4F"/>
-  <ellipse cx="42" cy="50.5" rx="4.6" ry="3" transform="rotate(24 42 50.5)" fill="#FFA16C"/>
-  <!-- Plump kawaii shrimp body (no eyes) -->
-  <path d="M23.5 19.5C33.5 16.5 45 21 47 31.5C48.5 39.5 42.5 47.5 35 48C30.8 48.3 29 44.8 31.2 42C34 39 35.5 36 34.5 32.2C33.4 28.5 29.5 27.5 25.5 29.5C21.5 31.5 17.2 29.2 17.2 25C17.2 22 19.8 20.6 23.5 19.5Z" fill="#FFA16C"/>
-  <!-- Soft segment highlights -->
-  <path d="M36 22.5C38.5 24.5 40 26.8 40.6 29.2" stroke="#FF7E4F" stroke-width="2" stroke-linecap="round"/>
-  <path d="M41.2 31.8C42 34.5 41.4 37.2 39.8 39.6" stroke="#FF7E4F" stroke-width="2" stroke-linecap="round"/>
-  <!-- Subtle kawaii blush pill (eyeless) -->
-  <ellipse cx="25.8" cy="25.8" rx="2.6" ry="1.45" fill="#FF6B7A" fill-opacity="0.72"/>
+  <defs>
+    <linearGradient id="krill-grad" x1="14" y1="14" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD9A8"/>
+      <stop offset="48%" stop-color="#FFA16C"/>
+      <stop offset="100%" stop-color="#FF5A26"/>
+    </linearGradient>
+    <linearGradient id="krill-tail" x1="22" y1="44" x2="38" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF884D"/>
+      <stop offset="100%" stop-color="#F43F2E"/>
+    </linearGradient>
+    <radialGradient id="krill-bg" cx="32" cy="26" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A1710"/>
+      <stop offset="100%" stop-color="#0E0C0B"/>
+    </radialGradient>
+    <linearGradient id="krill-stroke" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD9A8" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FF6A2B" stop-opacity="0.32"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#krill-bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="url(#krill-stroke)" stroke-width="1.5"/>
+  <path d="M23.5 18.8C18.5 14 14 14.5 11.5 18.2" stroke="#FFD9A8" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M27.2 16.2C23.4 11.4 18.5 10.8 14.8 12.8" stroke="#FFA16C" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.85"/>
+  <path d="M14.8 24.4C18.2 17.4 29.8 14.4 39.8 18.2L34.2 26.8C28.2 24.8 22.8 26.2 19.6 29.2L14.8 24.4Z" fill="url(#krill-grad)"/>
+  <path d="M42.4 20C47.8 24 50.6 29.8 49.5 36.2L39.8 35C40.4 31.8 39 29.2 36.4 27.8L42.4 20Z" fill="url(#krill-grad)"/>
+  <path d="M48.6 38.8C46.8 44.4 42.6 48.6 37 50.4L33.8 42C36.6 41 38.4 39.4 39.2 37.5L48.6 38.8Z" fill="url(#krill-grad)"/>
+  <path d="M32.4 42.8L22.5 44.2L26.2 47.8L34.2 46.8L32.4 42.8Z" fill="url(#krill-tail)"/>
+  <path d="M35.2 49.6L26.2 53.8L22.8 50.6L32.8 48.8L35.2 49.6Z" fill="#FFA16C"/>
 </svg>

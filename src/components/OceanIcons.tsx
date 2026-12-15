@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface IconProps {
   size?: number;
@@ -7,13 +7,16 @@ interface IconProps {
 }
 
 /**
- * Minimal eyeless moe Krill (brand mark) — plump coral curve, twin antennae, soft blush.
+ * Precision geometric Krill (brand mark) — segmented ember carapace plates,
+ * twin signal antennae, and split chevron tail fluke.
  */
 export function MoeKrillIcon({
   size = 36,
   framed = true,
   className = '',
 }: IconProps) {
+  const uid = useId().replace(/:/g, '');
+
   return (
     <svg
       width={size}
@@ -24,86 +27,126 @@ export function MoeKrillIcon({
       className={`shrink-0 ${className}`}
       aria-label="KrillBill krill icon"
     >
+      <defs>
+        <linearGradient
+          id={`krill-grad-${uid}`}
+          x1="14"
+          y1="14"
+          x2="50"
+          y2="52"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#FFD9A8" />
+          <stop offset="48%" stopColor="#FFA16C" />
+          <stop offset="100%" stopColor="#FF5A26" />
+        </linearGradient>
+        <linearGradient
+          id={`krill-tail-${uid}`}
+          x1="22"
+          y1="44"
+          x2="38"
+          y2="54"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#FF884D" />
+          <stop offset="100%" stopColor="#F43F2E" />
+        </linearGradient>
+        <radialGradient
+          id={`krill-bg-${uid}`}
+          cx="32"
+          cy="26"
+          r="34"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#2A1710" />
+          <stop offset="100%" stopColor="#0E0C0B" />
+        </radialGradient>
+        <linearGradient
+          id={`krill-stroke-${uid}`}
+          x1="0"
+          y1="0"
+          x2="64"
+          y2="64"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#FFD9A8" stopOpacity="0.28" />
+          <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#FF6A2B" stopOpacity="0.32" />
+        </linearGradient>
+      </defs>
+
       {framed && (
         <>
-          <rect width="64" height="64" rx="16" fill="#191919" />
+          <rect width="64" height="64" rx="16" fill={`url(#krill-bg-${uid})`} />
           <rect
-            x="1"
-            y="1"
-            width="62"
-            height="62"
-            rx="15"
-            stroke="#525252"
-            strokeOpacity="0.6"
+            x="0.75"
+            y="0.75"
+            width="62.5"
+            height="62.5"
+            rx="15.25"
+            stroke={`url(#krill-stroke-${uid})`}
             strokeWidth="1.5"
           />
         </>
       )}
+
+      {/* Twin signal antennae */}
       <path
-        d="M23 19C17.5 14.5 13 14.5 10.5 17.5"
+        d="M23.5 18.8C18.5 14 14 14.5 11.5 18.2"
+        stroke="#FFD9A8"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M27.2 16.2C23.4 11.4 18.5 10.8 14.8 12.8"
         stroke="#FFA16C"
-        strokeWidth="2.4"
+        strokeWidth="1.8"
         strokeLinecap="round"
+        strokeOpacity="0.85"
+      />
+
+      {/* Plate 1: Head & rostrum carapace */}
+      <path
+        d="M14.8 24.4C18.2 17.4 29.8 14.4 39.8 18.2L34.2 26.8C28.2 24.8 22.8 26.2 19.6 29.2L14.8 24.4Z"
+        fill={`url(#krill-grad-${uid})`}
+      />
+
+      {/* Plate 2: Upper-mid segmented carapace */}
+      <path
+        d="M42.4 20C47.8 24 50.6 29.8 49.5 36.2L39.8 35C40.4 31.8 39 29.2 36.4 27.8L42.4 20Z"
+        fill={`url(#krill-grad-${uid})`}
+      />
+
+      {/* Plate 3: Lower segmented carapace */}
+      <path
+        d="M48.6 38.8C46.8 44.4 42.6 48.6 37 50.4L33.8 42C36.6 41 38.4 39.4 39.2 37.5L48.6 38.8Z"
+        fill={`url(#krill-grad-${uid})`}
+      />
+
+      {/* Split geometric chevron tail fluke */}
+      <path
+        d="M32.4 42.8L22.5 44.2L26.2 47.8L34.2 46.8L32.4 42.8Z"
+        fill={`url(#krill-tail-${uid})`}
       />
       <path
-        d="M26 16C23 11.5 18.5 10.5 15.5 12"
-        stroke="#FFBC94"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <ellipse
-        cx="45.5"
-        cy="45.5"
-        rx="5"
-        ry="3.2"
-        transform="rotate(-18 45.5 45.5)"
-        fill="#FF7E4F"
-      />
-      <ellipse
-        cx="42"
-        cy="50.5"
-        rx="4.6"
-        ry="3"
-        transform="rotate(24 42 50.5)"
+        d="M35.2 49.6L26.2 53.8L22.8 50.6L32.8 48.8L35.2 49.6Z"
         fill="#FFA16C"
-      />
-      <path
-        d="M23.5 19.5C33.5 16.5 45 21 47 31.5C48.5 39.5 42.5 47.5 35 48C30.8 48.3 29 44.8 31.2 42C34 39 35.5 36 34.5 32.2C33.4 28.5 29.5 27.5 25.5 29.5C21.5 31.5 17.2 29.2 17.2 25C17.2 22 19.8 20.6 23.5 19.5Z"
-        fill="#FFA16C"
-      />
-      <path
-        d="M36 22.5C38.5 24.5 40 26.8 40.6 29.2"
-        stroke="#FF7E4F"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M41.2 31.8C42 34.5 41.4 37.2 39.8 39.6"
-        stroke="#FF7E4F"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <ellipse
-        cx="25.8"
-        cy="25.8"
-        rx="2.6"
-        ry="1.45"
-        fill="#FF6B7A"
-        fillOpacity="0.72"
       />
     </svg>
   );
 }
 
 /**
- * Minimal eyeless moe Whale — chubby rounded dome whale in Fey Signal blue,
- * tiny 2-droplet water spout, stubby flipper, soft belly, and rosy cheek pill.
+ * Precision geometric Whale — architectural Fey Signal blue silhouette with
+ * faceted belly seam, angular tail fluke, and twin signal spout arcs.
  */
 export function MoeWhaleIcon({
   size = 44,
   framed = true,
   className = '',
 }: IconProps) {
+  const uid = useId().replace(/:/g, '');
+
   return (
     <svg
       width={size}
@@ -112,77 +155,117 @@ export function MoeWhaleIcon({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
-      aria-label="Moe whale icon"
+      aria-label="Geometric whale icon"
     >
+      <defs>
+        <linearGradient
+          id={`whale-grad-${uid}`}
+          x1="12"
+          y1="20"
+          x2="52"
+          y2="48"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#94C8FF" />
+          <stop offset="45%" stopColor="#479FFA" />
+          <stop offset="100%" stopColor="#1E60B8" />
+        </linearGradient>
+        <radialGradient
+          id={`whale-bg-${uid}`}
+          cx="32"
+          cy="26"
+          r="34"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#0E1C2D" />
+          <stop offset="100%" stopColor="#0D0E10" />
+        </radialGradient>
+        <linearGradient
+          id={`whale-stroke-${uid}`}
+          x1="0"
+          y1="0"
+          x2="64"
+          y2="64"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#94C8FF" stopOpacity="0.28" />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#479FFA" stopOpacity="0.32" />
+        </linearGradient>
+      </defs>
+
       {framed && (
         <>
-          <rect width="64" height="64" rx="16" fill="#131313" />
+          <rect width="64" height="64" rx="16" fill={`url(#whale-bg-${uid})`} />
           <rect
-            x="1"
-            y="1"
-            width="62"
-            height="62"
-            rx="15"
-            stroke="#525252"
-            strokeOpacity="0.65"
+            x="0.75"
+            y="0.75"
+            width="62.5"
+            height="62.5"
+            rx="15.25"
+            stroke={`url(#whale-stroke-${uid})`}
             strokeWidth="1.5"
           />
         </>
       )}
-      {/* Cute twin water spout droplets */}
+
+      {/* Twin signal water spout arcs */}
       <path
-        d="M27.5 19.5C27.5 15.5 24.8 13.5 22.5 14"
+        d="M27.5 19.2C27.2 15.2 24.8 13.2 21.8 13.8"
         stroke="#B6D6FF"
-        strokeWidth="2.2"
+        strokeWidth="2"
         strokeLinecap="round"
       />
       <path
-        d="M30.5 19.5C30.5 15 33.4 13.2 35.8 14"
-        stroke="#B6D6FF"
-        strokeWidth="2.2"
+        d="M31 19.2C31.3 15.2 33.7 13.2 36.7 13.8"
+        stroke="#7CC0FF"
+        strokeWidth="2"
         strokeLinecap="round"
       />
-      {/* Chubby rounded whale body (eyeless) */}
+
+      {/* Main architectural dorsal body */}
       <path
-        d="M13 37C13 26.5 20.5 21 30.5 21C40 21 44.5 27.5 45.5 34.5C47.5 34.2 50 32.5 51.5 29.8C53.2 31.5 53.2 34.8 51 36.8C53.5 37.8 54 40.8 51.5 42.5C49 44.2 46 42.8 44.2 41.2C41.2 45.5 35.5 47.5 27.5 47.5C18.5 47.5 13 43.8 13 37Z"
-        fill="#479FFA"
+        d="M11.5 36.5C11.5 26 19.2 21.2 29.8 21.2C38.4 21.2 43.2 26.8 45.2 34.8L38.6 37.8C32.5 39.8 21 40.4 13.2 38.6C12 38.2 11.5 37.4 11.5 36.5Z"
+        fill={`url(#whale-grad-${uid})`}
       />
-      {/* Soft pale belly */}
+
+      {/* Precision-cut faceted underbelly plate */}
       <path
-        d="M16.5 42C20.5 44.2 27.5 44.5 34 42.6C31.5 46 25.5 47.2 20.5 45.8C18.5 45.2 17.2 43.8 16.5 42Z"
+        d="M14.2 41.2C21.4 42.6 31.8 42.2 38.2 40.2L35.2 44.6C29.4 46.8 20.6 46.8 15.4 43.8C14.5 43.2 14 42.2 14.2 41.2Z"
         fill="#B6D6FF"
-        fillOpacity="0.65"
+        fillOpacity="0.82"
       />
-      {/* Tiny stubby flipper */}
-      <ellipse
-        cx="31.5"
-        cy="40.8"
-        rx="4.2"
-        ry="2.4"
-        transform="rotate(20 31.5 40.8)"
+
+      {/* Swept geometric pectoral fin */}
+      <path
+        d="M28.2 44.4L34.4 43.2L31.4 49.4L26.2 48.2L28.2 44.4Z"
         fill="#2E7AD1"
       />
-      {/* Soft kawaii blush pill (eyeless) */}
-      <ellipse
-        cx="21.5"
-        cy="36.2"
-        rx="2.9"
-        ry="1.6"
-        fill="#FF8AA0"
-        fillOpacity="0.82"
+
+      {/* Sharp twin tail fluke separated by clean negative space */}
+      <path
+        d="M46.6 34.4L53.2 27.6L52.6 34.8L46.6 36.6V34.4Z"
+        fill="#7CC0FF"
+      />
+      <path
+        d="M46.6 37.6L53.4 40.2L51.2 44.6L44.2 40L46.6 37.6Z"
+        fill={`url(#whale-grad-${uid})`}
       />
     </svg>
   );
 }
 
 /**
- * Minimal eyeless moe Baby Shark — chubby silhouette for Sniper Shark / Toxic Trap alerts.
+ * Precision geometric Shark — razor-sharp apex silhouette in Fey Negative rose
+ * with swept dorsal fin, precision gill cuts, and asymmetric crescent tail.
  */
 export function MoeSharkIcon({
   size = 44,
   framed = true,
   className = '',
 }: IconProps) {
+  const uid = useId().replace(/:/g, '');
+
   return (
     <svg
       width={size}
@@ -191,70 +274,106 @@ export function MoeSharkIcon({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
-      aria-label="Moe shark icon"
+      aria-label="Geometric shark icon"
     >
+      <defs>
+        <linearGradient
+          id={`shark-grad-${uid}`}
+          x1="10"
+          y1="18"
+          x2="54"
+          y2="46"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#FFB4BC" />
+          <stop offset="48%" stopColor="#E06C75" />
+          <stop offset="100%" stopColor="#A63442" />
+        </linearGradient>
+        <radialGradient
+          id={`shark-bg-${uid}`}
+          cx="32"
+          cy="26"
+          r="34"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#2A1216" />
+          <stop offset="100%" stopColor="#0E0B0C" />
+        </radialGradient>
+        <linearGradient
+          id={`shark-stroke-${uid}`}
+          x1="0"
+          y1="0"
+          x2="64"
+          y2="64"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#FFB4BC" stopOpacity="0.28" />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#E06C75" stopOpacity="0.34" />
+        </linearGradient>
+      </defs>
+
       {framed && (
         <>
-          <rect width="64" height="64" rx="16" fill="#131313" />
+          <rect width="64" height="64" rx="16" fill={`url(#shark-bg-${uid})`} />
           <rect
-            x="1"
-            y="1"
-            width="62"
-            height="62"
-            rx="15"
-            stroke="#E06C75"
-            strokeOpacity="0.45"
+            x="0.75"
+            y="0.75"
+            width="62.5"
+            height="62.5"
+            rx="15.25"
+            stroke={`url(#shark-stroke-${uid})`}
             strokeWidth="1.5"
           />
         </>
       )}
-      {/* Cute rounded dorsal fin */}
+
+      {/* Swept razor dorsal fin */}
       <path
-        d="M28 24.5C29.5 17.5 34.5 15.5 37 17.5C36 20.5 36.2 23 37.5 25Z"
-        fill="#E06C75"
+        d="M27.5 23.4L36.2 14.8L35 23.8L27.5 23.4Z"
+        fill="#FFB4BC"
       />
-      {/* Chubby baby shark body (eyeless) */}
+
+      {/* Torpedo predator torso */}
       <path
-        d="M12.5 35.5C13.5 27.5 21 23 31 23.5C38.5 24 43.2 28.2 45.8 32.5C48.5 30.5 51.5 27.5 53 26C53.6 29.8 52.2 33.4 49.5 35.2C52 37.2 53 40.5 51.5 43C49.2 42 46.8 39.8 45 38.2C41.8 43 35.2 45.5 26.8 45.5C18.2 45.5 11.8 41.2 12.5 35.5Z"
-        fill="#E06C75"
+        d="M10 34.8C15.6 27.4 24.8 24.6 34.4 25.4C39.6 25.9 43.4 29.2 46.6 33.4L46.4 35.8C42.6 39.2 35.8 41.8 26.8 41.8C19.4 41.8 13.4 39.2 10 34.8Z"
+        fill={`url(#shark-grad-${uid})`}
       />
-      {/* Soft pale underbelly */}
+
+      {/* Precision negative-space gill slits */}
       <path
-        d="M15.8 39.8C20.5 42.5 28.5 42.6 35 40.6C32.5 44 26 45.2 20.5 43.8C18.2 43.2 16.6 41.6 15.8 39.8Z"
-        fill="#F6D0D3"
-        fillOpacity="0.65"
+        d="M24.2 31.2L22.6 36.8M27.8 31.2L26.2 36.8M31.4 31.4L29.8 36.6"
+        stroke="#160B0D"
+        strokeWidth="1.8"
+        strokeLinecap="round"
       />
-      {/* Tiny stubby side fin */}
-      <ellipse
-        cx="31"
-        cy="39.5"
-        rx="4"
-        ry="2.1"
-        transform="rotate(22 31 39.5)"
+
+      {/* Swept pectoral fin */}
+      <path
+        d="M25.6 43.2L33.4 42.8L30.8 49.4L25.4 47.8L25.6 43.2Z"
         fill="#B94E58"
       />
-      {/* Subtle kawaii blush pill */}
-      <ellipse
-        cx="21"
-        cy="34.8"
-        rx="2.6"
-        ry="1.4"
-        fill="#FFA16C"
-        fillOpacity="0.78"
+
+      {/* Asymmetric crescent apex tail */}
+      <path
+        d="M48 33L54.2 22.4L51.8 34.4L53.8 43.8L47.4 36.2L48 33Z"
+        fill={`url(#shark-grad-${uid})`}
       />
     </svg>
   );
 }
 
 /**
- * Minimal eyeless moe Sea Turtle — rounded geometric shell in Fey Growth green
- * for Krill Shield Armed & Jupiter Shield Passed.
+ * Precision geometric Sea Turtle / Shield — top-down hexagonal armored carapace
+ * in Fey Growth green, doubling as the Krill Shield safety emblem.
  */
 export function MoeTurtleIcon({
   size = 44,
   framed = true,
   className = '',
 }: IconProps) {
+  const uid = useId().replace(/:/g, '');
+
   return (
     <svg
       width={size}
@@ -263,68 +382,104 @@ export function MoeTurtleIcon({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
-      aria-label="Moe turtle shield icon"
+      aria-label="Geometric turtle shield icon"
     >
+      <defs>
+        <linearGradient
+          id={`turtle-grad-${uid}`}
+          x1="16"
+          y1="14"
+          x2="48"
+          y2="52"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#9CEAD0" />
+          <stop offset="50%" stopColor="#4EBE96" />
+          <stop offset="100%" stopColor="#247A5C" />
+        </linearGradient>
+        <radialGradient
+          id={`turtle-bg-${uid}`}
+          cx="32"
+          cy="26"
+          r="34"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#0E261E" />
+          <stop offset="100%" stopColor="#0B0E0D" />
+        </radialGradient>
+        <linearGradient
+          id={`turtle-stroke-${uid}`}
+          x1="0"
+          y1="0"
+          x2="64"
+          y2="64"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#9CEAD0" stopOpacity="0.28" />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#4EBE96" stopOpacity="0.34" />
+        </linearGradient>
+      </defs>
+
       {framed && (
         <>
-          <rect width="64" height="64" rx="16" fill="#131313" />
+          <rect width="64" height="64" rx="16" fill={`url(#turtle-bg-${uid})`} />
           <rect
-            x="1"
-            y="1"
-            width="62"
-            height="62"
-            rx="15"
-            stroke="#4EBE96"
-            strokeOpacity="0.45"
+            x="0.75"
+            y="0.75"
+            width="62.5"
+            height="62.5"
+            rx="15.25"
+            stroke={`url(#turtle-stroke-${uid})`}
             strokeWidth="1.5"
           />
         </>
       )}
-      {/* Tiny stubby flippers */}
-      <ellipse
-        cx="25"
-        cy="44.5"
-        rx="4.2"
-        ry="2.5"
-        transform="rotate(-20 25 44.5)"
-        fill="#399976"
-      />
-      <ellipse
-        cx="41.5"
-        cy="44.5"
-        rx="4.2"
-        ry="2.5"
-        transform="rotate(18 41.5 44.5)"
-        fill="#399976"
-      />
-      {/* Chubby round head (eyeless) */}
-      <circle cx="17.5" cy="36.5" r="6.8" fill="#6FD4B0" />
-      {/* Plump dome shell */}
+
+      {/* Geometric head */}
       <path
-        d="M20.5 39C20.5 27.5 27.2 21 35.5 21C43.8 21 49.5 27.5 49.5 39C49.5 41.8 47 43.2 44 43.2H26C23 43.2 20.5 41.8 20.5 39Z"
+        d="M32 10.5L36.2 14.5L34.6 18.2H29.4L27.8 14.5L32 10.5Z"
+        fill="#9CEAD0"
+      />
+
+      {/* Swept hydrofoil front flippers */}
+      <path
+        d="M19.8 24.2L11 27.6L13.4 33.4L19.4 30.8L19.8 24.2Z"
         fill="#4EBE96"
       />
-      {/* Minimal geometric shell arc */}
       <path
-        d="M27.5 31.5C30.5 27.5 39.5 27.5 42.5 31.5"
-        stroke="#2B7D60"
-        strokeWidth="2.2"
-        strokeLinecap="round"
+        d="M44.2 24.2L53 27.6L50.6 33.4L44.6 30.8L44.2 24.2Z"
+        fill="#4EBE96"
+      />
+
+      {/* Compact rear stabilizers */}
+      <path
+        d="M21.4 43.2L15.8 48.2L19.4 51.6L24.4 47.4L21.4 43.2Z"
+        fill="#2E8A6A"
       />
       <path
-        d="M24 39H46"
-        stroke="#2B7D60"
-        strokeWidth="2"
-        strokeLinecap="round"
+        d="M42.6 43.2L48.2 48.2L44.6 51.6L39.6 47.4L42.6 43.2Z"
+        fill="#2E8A6A"
       />
-      {/* Soft kawaii blush pill on cheek (eyeless) */}
-      <ellipse
-        cx="16.2"
-        cy="38.2"
-        rx="2.2"
-        ry="1.25"
-        fill="#FF8AA0"
-        fillOpacity="0.8"
+
+      {/* Hexagonal armored shield shell */}
+      <path
+        d="M32 20.2L42.6 26.2V39.2L32 47.2L21.4 39.2V26.2L32 20.2Z"
+        fill={`url(#turtle-grad-${uid})`}
+      />
+
+      {/* Precision negative-space shield facet lines */}
+      <path
+        d="M32 25.4L37.4 29V36.4L32 40.4L26.6 36.4V29L32 25.4Z"
+        stroke="#0D1F18"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 20.2V25.4M42.6 26.2L37.4 29M42.6 39.2L37.4 36.4M32 47.2V40.4M21.4 39.2L26.6 36.4M21.4 26.2L26.6 29"
+        stroke="#0D1F18"
+        strokeWidth="1.5"
+        strokeLinecap="round"
       />
     </svg>
   );
