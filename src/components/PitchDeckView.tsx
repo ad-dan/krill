@@ -5,11 +5,12 @@ import Link from 'next/link';
 import {
   Activity,
   ArrowRight,
+  ArrowUpRight,
   Brain,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Compass,
-  Database,
-  ExternalLink,
   Gauge,
   Home,
   Maximize2,
@@ -19,8 +20,6 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   StickyNote,
-  Table2,
-  TrendingDown,
   Wallet,
   X,
   Zap,
@@ -45,42 +44,36 @@ interface DiscoverApiResponse {
 
 const SLIDE_NOTES: Record<number, { title: string; script: string }> = {
   1: {
-    title: 'Opening · KrillBill on Solana',
+    title: 'Opening: KrillBill on Solana',
     script:
-      'KrillBill is a copy-trade reality check and whale forensics app for Solana. Paste any wallet address and see what you would actually make copying its trades a few seconds late, powered by live CoinGecko Pro and Jupiter data.',
+      'KrillBill lets you check a Solana wallet before you copy its trades. Paste any address and it replays those trades a few seconds late using live CoinGecko Pro and Jupiter data.',
   },
   2: {
-    title: 'The Problem · Whale PnL Is a Mirage',
+    title: 'The problem: whale profit vs. copier profit',
     script:
-      'Seeing a Solana wallet with huge realized profit does not mean you can copy it profitably. By the time your alert fires, prices have moved, thin pools cause heavy slippage, and some top traders dump right into their copiers.',
+      'A profitable Solana wallet on a leaderboard rarely gives copiers the same return. By the time your alert fires, the price has moved, small pools add heavy slippage, and some traders sell right into their followers.',
   },
   3: {
-    title: 'What KrillBill Does · Audit Before You Copy',
+    title: 'What KrillBill does',
     script:
-      'KrillBill computes a deterministic 0 to 100 Copyability Score, replays real trades 2 to 60 seconds late at your exact trade size, runs an AI Whale Autopsy on verified numbers, and generates executable Krill Shield guardrails.',
+      'KrillBill rates every wallet from 0 to 100, replays past trades 2 to 60 seconds late at your trade size, adds a plain-English AI trader profile from the verified numbers, and builds Krill Shield limits you can check on Jupiter.',
   },
   4: {
-    title: 'How to Use It · 4 Simple Steps',
+    title: 'How to use it in four steps',
     script:
-      'Using KrillBill takes seconds and requires no wallet connection to audit. Pick a live trending whale or paste an address, slide your copy delay and clip size, apply the AI-generated Krill Shield, and verify live quotes on Jupiter.',
+      'You do not need an account or a connected wallet to run a check. Pick a trending whale or paste an address, adjust your delay and trade size, turn on Krill Shield, and check a live Jupiter quote before you buy.',
   },
   5: {
-    title: 'Real Numbers Only · CoinGecko + Jupiter Core',
+    title: 'Where the numbers come from',
     script:
-      'Every PnL, latency drift, pool liquidity figure, and swap quote is computed deterministically from CoinGecko Pro onchain endpoints and Jupiter Swap v1. The AI sits strictly on top of verified JSON metrics and never fabricates numbers.',
+      'Every profit number, minute-by-minute price move, pool size, and swap quote comes from CoinGecko Pro and Jupiter. The AI never makes up a number. It only explains the numbers already computed on the server.',
   },
   6: {
-    title: 'Closing · Check the Wallet Before You Copy',
+    title: 'Closing: check before you copy',
     script:
-      'Before you copy another Solana whale, run a reality check with KrillBill. Built for the Long Tail: Trading & Financial Markets with CoinGecko Data Hackathon on Solana.',
+      'Check the wallet before you copy the trade. Open the app or load a sample wallet in one click.',
   },
 };
-
-const HERO_TYPED_LINES = [
-  'Paste any Solana wallet · Replay trades 2s–60s late',
-  'Copyability Score · Latency Decay · Slippage Modeling',
-  'AI Whale Autopsy · Krill Shield · Live Jupiter Guard',
-];
 
 function clampSlide(n: number): number {
   if (!Number.isFinite(n)) return 1;
@@ -98,77 +91,6 @@ function formatCompactUsd(val: number): string {
   if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
   if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1)}k`;
   return `${sign}$${abs.toFixed(0)}`;
-}
-
-function CornerBrackets({
-  size = 12,
-  colorClass = 'border-[#ff6a2b]',
-}: {
-  size?: number;
-  colorClass?: string;
-}) {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        style={{ width: size, height: size }}
-        className={`pointer-events-none absolute -top-px -left-px border-t-2 border-l-2 ${colorClass}`}
-      />
-      <span
-        aria-hidden="true"
-        style={{ width: size, height: size }}
-        className={`pointer-events-none absolute -top-px -right-px border-t-2 border-r-2 ${colorClass}`}
-      />
-      <span
-        aria-hidden="true"
-        style={{ width: size, height: size }}
-        className={`pointer-events-none absolute -bottom-px -left-px border-b-2 border-l-2 ${colorClass}`}
-      />
-      <span
-        aria-hidden="true"
-        style={{ width: size, height: size }}
-        className={`pointer-events-none absolute -bottom-px -right-px border-b-2 border-r-2 ${colorClass}`}
-      />
-    </>
-  );
-}
-
-function useTypedLoop(lines: string[], active: boolean, reducedMotion: boolean) {
-  const [lineIdx, setLineIdx] = useState(0);
-  const [charCount, setCharCount] = useState(lines[0]?.length ?? 0);
-  const [phase, setPhase] = useState<'typing' | 'hold' | 'deleting'>('hold');
-
-  useEffect(() => {
-    if (!active || reducedMotion) {
-      setLineIdx(0);
-      setCharCount(lines[0]?.length ?? 0);
-      setPhase('hold');
-      return;
-    }
-
-    const current = lines[lineIdx] ?? '';
-    if (phase === 'hold') {
-      const t = setTimeout(() => setPhase('deleting'), 2200);
-      return () => clearTimeout(t);
-    }
-    if (phase === 'deleting') {
-      if (charCount > 0) {
-        const t = setTimeout(() => setCharCount((c) => c - 1), 16);
-        return () => clearTimeout(t);
-      }
-      setLineIdx((i) => (i + 1) % lines.length);
-      setPhase('typing');
-      return;
-    }
-    if (charCount < current.length) {
-      const t = setTimeout(() => setCharCount((c) => c + 1), 28);
-      return () => clearTimeout(t);
-    }
-    setPhase('hold');
-  }, [active, reducedMotion, lines, lineIdx, charCount, phase]);
-
-  const current = lines[lineIdx] ?? '';
-  return reducedMotion ? (lines[0] ?? '') : current.slice(0, charCount);
 }
 
 export function PitchDeckView() {
@@ -204,7 +126,7 @@ export function PitchDeckView() {
         }
       })
       .catch(() => {
-        // Non-blocking: pitch deck still displays cleanly without live feed
+        // Non-blocking fallback
       });
     return () => {
       active = false;
@@ -215,8 +137,7 @@ export function PitchDeckView() {
     const params = new URLSearchParams(window.location.search);
     const raw = params.get('slide');
     if (raw) {
-      const parsed = clampSlide(Number.parseInt(raw, 10));
-      setSlide(parsed);
+      setSlide(clampSlide(Number.parseInt(raw, 10)));
     } else {
       window.history.replaceState(null, '', '/pitch?slide=1');
     }
@@ -380,12 +301,12 @@ export function PitchDeckView() {
     [goToSlide]
   );
 
-  const hideTopBrand = slide === 1 || slide === 6;
+  const isFlareSlide = slide === 1 || slide === 6;
   const noteInfo = SLIDE_NOTES[slide] ?? SLIDE_NOTES[1];
 
   return (
-    <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#060607] text-[#f8f8f5] select-none">
-      {/* Scaled 1920x1080 Presentation Stage */}
+    <div className="relative w-screen h-[100dvh] overflow-hidden bg-black text-[#f8f8f5] select-none">
+      {/* Scaled 1920x1080 KrillBill Presentation Stage */}
       <div
         id="pitch-stage"
         onClick={handleStageClick}
@@ -398,241 +319,236 @@ export function PitchDeckView() {
           top: '50%',
           transform: `translate(-50%, -50%) scale(${scale})`,
         }}
-        className="absolute origin-center bg-[#060607] overflow-hidden cursor-pointer will-change-transform"
+        className="absolute origin-center p-[26px] bg-black cursor-pointer will-change-transform"
       >
-        {/* Recessed dot grid + Instrument Faceplate Bezel */}
+        {/* Rounded KrillBill Slab Frame */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 pitch-dot-grid"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[32px] border border-white/[0.11]"
-        >
-          <CornerBrackets size={10} colorClass="border-white/30" />
-        </div>
-
-        {/* Persistent Top-Left Brand Chrome (Hidden on Slide 1 & Slide 6) */}
-        <div
-          className={`absolute left-[64px] top-[52px] z-30 flex items-center gap-4 transition-opacity duration-300 ${
-            hideTopBrand ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          className={`relative w-full h-full rounded-[28px] overflow-hidden border border-[#ffd9a8]/[0.12] shadow-[0_32px_90px_rgba(0,0,0,0.85)] transition-colors duration-500 ${
+            isFlareSlide ? 'kb-pitch-flare' : 'kb-pitch-ambient'
           }`}
         >
-          <Link
-            href="/"
-            data-no-slide-nav
-            className="inline-flex items-center gap-3 text-[#f8f8f5] hover:text-[#ff9d5c] transition-colors"
-          >
-            <KrillLogo size={26} />
-            <span className="text-[21px] font-bold tracking-[-0.03em] leading-none">
-              Krill<span className="text-[#ff9d5c]">Bill</span>
-            </span>
-          </Link>
-          <span className="h-4 w-px bg-white/[0.14]" />
-          <span
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#868f97] tabular-nums"
-          >
-            SOLANA WHALE FORENSICS // PITCH DECK
-          </span>
-        </div>
-
-        {/* Persistent Top-Right Utility Controls */}
-        <div
-          data-no-slide-nav
-          className="absolute right-[64px] top-[48px] z-30 flex items-center gap-2.5"
-        >
-          {autoAdvance && (
-            <span
-              style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#ff6a2b]/45 bg-[#140d09] text-[12px] font-semibold tracking-[0.08em] uppercase text-[#ff9d5c] tabular-nums"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#ff6a2b] animate-pulse" />
-              AUTO 10S
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setNotesOpen((o) => !o)}
-            className={`px-3 py-1.5 border text-[12px] font-semibold uppercase tracking-[0.08em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-              notesOpen
-                ? 'border-[#ff6a2b]/60 bg-[#140d09] text-[#ff9d5c]'
-                : 'border-white/[0.12] bg-[#0b0b0b] text-[#a6a09a] hover:text-white hover:border-white/[0.25]'
-            }`}
-          >
-            <StickyNote className="w-3.5 h-3.5" />
-            <span>Notes</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setAutoAdvance((a) => !a)}
-            className={`px-3 py-1.5 border text-[12px] font-semibold uppercase tracking-[0.08em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-              autoAdvance
-                ? 'border-[#ff6a2b]/60 bg-[#140d09] text-[#ff9d5c]'
-                : 'border-white/[0.12] bg-[#0b0b0b] text-[#a6a09a] hover:text-white hover:border-white/[0.25]'
-            }`}
-          >
-            {autoAdvance ? (
-              <Pause className="w-3.5 h-3.5" />
-            ) : (
-              <Play className="w-3.5 h-3.5" />
-            )}
-            <span>Auto</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-            className="px-3 py-1.5 border border-white/[0.12] bg-[#0b0b0b] text-[#a6a09a] hover:text-white hover:border-white/[0.25] text-[12px] font-semibold uppercase tracking-[0.08em] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-3.5 h-3.5" />
-            ) : (
-              <Maximize2 className="w-3.5 h-3.5" />
-            )}
-            <span>{isFullscreen ? 'Exit' : 'Full'}</span>
-          </button>
-
-          <Link
-            href="/"
-            className="px-3 py-1.5 border border-white/[0.12] bg-[#0b0b0b] text-[#a6a09a] hover:text-white hover:border-white/[0.25] text-[12px] font-semibold uppercase tracking-[0.08em] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </Link>
-
-          <Link
-            href="/app"
-            className="px-3.5 py-1.5 border border-[#ff6a2b]/55 bg-[#1a0f0a] text-[#ff9d5c] hover:bg-[#ff6a2b] hover:text-black text-[12px] font-semibold uppercase tracking-[0.08em] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <span>Open App</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* Active Slide Content */}
-        <div key={slide} className="relative z-10 w-full h-full">
-          {slide === 1 && (
-            <SlideHero
-              liveWhalesCount={liveWhales.length}
-              poolCount={poolCount}
-              reducedMotion={reducedMotion}
+          {/* Halftone overlay on Hero & Closing Flare Slabs */}
+          {isFlareSlide && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 kb-pitch-halftone opacity-75 mix-blend-overlay"
             />
           )}
-          {slide === 2 && <SlideProblem />}
-          {slide === 3 && <SlideSolution reducedMotion={reducedMotion} />}
-          {slide === 4 && <SlideHowToUse />}
-          {slide === 5 && (
-            <SlideArchitecture
-              topWhale={liveWhales[0] ?? null}
-              reducedMotion={reducedMotion}
-            />
-          )}
-          {slide === 6 && <SlideClosing />}
-        </div>
 
-        {/* Persistent Bottom-Left Keyboard Hint + CoinGecko Attribution */}
-        <div className="absolute left-[64px] bottom-[50px] z-30 flex items-center gap-5 text-[14px] text-[#868f97] tabular-nums">
-          <span>← → / space / click · 1–6 jump · F fullscreen · N notes · A auto</span>
-          <span className="h-3.5 w-px bg-white/[0.14]" />
-          <span data-no-slide-nav className="text-[13px] text-[#868f97]">
-            Data powered by{' '}
-            <a
-              href="https://www.coingecko.com/en/api"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#cccccc] hover:text-[#ff9d5c] underline decoration-white/20 underline-offset-4 transition-colors"
-            >
-              CoinGecko API
-            </a>
-          </span>
-        </div>
+          {/* Top Navigation Bar (KrillBill Pill Chrome) */}
+          <header className="absolute top-[36px] left-[52px] right-[52px] z-30 flex items-center justify-between">
+            <div data-no-slide-nav className="flex items-center gap-3.5">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#0d0908]/75 border border-white/[0.1] backdrop-blur-md hover:border-[#ff9d5c]/45 transition-colors"
+              >
+                <KrillLogo size={24} />
+                <span className="text-[17px] font-semibold tracking-[-0.025em] text-white">
+                  Krill<span className="text-[#ff9d5c]">Bill</span>
+                </span>
+              </Link>
+              <span className="px-3.5 py-1.5 rounded-full bg-[#131313]/75 border border-white/[0.08] text-[13px] font-medium text-[#a6a09a] backdrop-blur-md">
+                Pitch Deck
+              </span>
+            </div>
 
-        {/* Persistent Bottom-Right LED Segment Pips + Prev/Next + Counter */}
-        <div
-          data-no-slide-nav
-          className="absolute right-[64px] bottom-[44px] z-30 flex items-center gap-5"
-        >
-          <div className="flex items-center gap-1.5" aria-label="Slide selector">
-            {Array.from({ length: TOTAL_SLIDES }).map((_, idx) => {
-              const target = idx + 1;
-              const active = target === slide;
-              return (
+            <div data-no-slide-nav className="flex items-center gap-2.5">
+              {autoAdvance && (
+                <span
+                  style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#ff9d5c]/45 bg-[#1a0e09]/90 text-[12px] font-medium text-[#ff9d5c] tabular-nums"
+                >
+                  <span className="w-2 h-2 rounded-full bg-[#ff6a2b] animate-pulse" />
+                  Auto · 10s
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setNotesOpen((o) => !o)}
+                className={`px-4 py-2 rounded-full border text-[13px] font-medium inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer ${
+                  notesOpen
+                    ? 'border-[#ff9d5c]/55 bg-[#22120b]/90 text-[#ffd9a8]'
+                    : 'border-white/[0.12] bg-[#0d0908]/70 text-[#cccccc] hover:text-white hover:border-white/[0.28]'
+                }`}
+              >
+                <StickyNote className="w-3.5 h-3.5 text-[#ff9d5c]" />
+                <span>Notes</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAutoAdvance((a) => !a)}
+                className={`px-4 py-2 rounded-full border text-[13px] font-medium inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer ${
+                  autoAdvance
+                    ? 'border-[#ff9d5c]/55 bg-[#22120b]/90 text-[#ffd9a8]'
+                    : 'border-white/[0.12] bg-[#0d0908]/70 text-[#cccccc] hover:text-white hover:border-white/[0.28]'
+                }`}
+              >
+                {autoAdvance ? (
+                  <Pause className="w-3.5 h-3.5 text-[#ff9d5c]" />
+                ) : (
+                  <Play className="w-3.5 h-3.5 text-[#ff9d5c]" />
+                )}
+                <span>Auto</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                className="px-4 py-2 rounded-full border border-white/[0.12] bg-[#0d0908]/70 text-[#cccccc] hover:text-white hover:border-white/[0.28] text-[13px] font-medium inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5" />
+                )}
+                <span>{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
+              </button>
+
+              <Link
+                href="/"
+                className="px-4 py-2 rounded-full border border-white/[0.12] bg-[#0d0908]/70 text-[#cccccc] hover:text-white hover:border-white/[0.28] text-[13px] font-medium inline-flex items-center gap-2 backdrop-blur-md transition-colors"
+              >
+                <Home className="w-3.5 h-3.5" />
+                <span>Home</span>
+              </Link>
+
+              <Link
+                href="/app"
+                className="px-5 py-2 rounded-full bg-[#fffaf2] text-[#161210] hover:bg-white text-[13px] font-semibold inline-flex items-center gap-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-colors"
+              >
+                <span>Open app</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </header>
+
+          {/* Active Slide Content */}
+          <div key={slide} className="relative z-10 w-full h-full">
+            {slide === 1 && (
+              <SlideHero
+                liveWhales={liveWhales}
+                poolCount={poolCount}
+              />
+            )}
+            {slide === 2 && <SlideProblem />}
+            {slide === 3 && <SlideSolution />}
+            {slide === 4 && <SlideHowToUse />}
+            {slide === 5 && (
+              <SlidePipeline
+                topWhale={liveWhales[0] ?? null}
+                reducedMotion={reducedMotion}
+              />
+            )}
+            {slide === 6 && <SlideClosing />}
+          </div>
+
+          {/* Bottom Navigation Bar */}
+          <footer className="absolute bottom-[34px] left-[52px] right-[52px] z-30 flex items-center justify-between">
+            {/* Left: Keyboard Hint + CoinGecko Attribution */}
+            <div className="flex items-center gap-4 text-[13.5px] text-[#a6a09a]">
+              <span className="px-3.5 py-1.5 rounded-full bg-[#0d0908]/70 border border-white/[0.08] backdrop-blur-md">
+                ← → or Space to move · 1-6 jump · N notes · F fullscreen
+              </span>
+              <span
+                data-no-slide-nav
+                className="px-3.5 py-1.5 rounded-full bg-[#0d0908]/70 border border-white/[0.08] backdrop-blur-md"
+              >
+                Market &amp; onchain data powered by{' '}
+                <a
+                  href="https://www.coingecko.com/en/api"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#ffd9a8] hover:text-white underline decoration-[#ffd9a8]/35 underline-offset-4 transition-colors"
+                >
+                  CoinGecko API
+                </a>
+              </span>
+            </div>
+
+            {/* Right: Expanding Amber Pill Dots + Prev/Next + Counter */}
+            <div data-no-slide-nav className="flex items-center gap-4">
+              <div
+                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0d0908]/75 border border-white/[0.1] backdrop-blur-md"
+                aria-label="Slide selector"
+              >
+                {Array.from({ length: TOTAL_SLIDES }).map((_, idx) => {
+                  const target = idx + 1;
+                  const active = target === slide;
+                  return (
+                    <button
+                      key={target}
+                      type="button"
+                      onClick={() => goToSlide(target)}
+                      aria-label={`Go to slide ${target}`}
+                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                        active
+                          ? 'w-7 bg-[#ff9d5c]'
+                          : 'w-2 bg-white/25 hover:bg-white/55'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center rounded-full bg-[#0d0908]/75 border border-white/[0.1] backdrop-blur-md overflow-hidden">
                 <button
-                  key={target}
                   type="button"
-                  onClick={() => goToSlide(target)}
-                  aria-label={`Go to slide ${target}`}
-                  className={`h-2.5 transition-all cursor-pointer ${
-                    active
-                      ? 'w-7 bg-[#ff6a2b]'
-                      : 'w-2.5 bg-white/[0.16] hover:bg-white/[0.38]'
-                  }`}
-                />
-              );
-            })}
-          </div>
+                  onClick={() => goToSlide(slide - 1)}
+                  disabled={slide <= 1}
+                  aria-label="Previous slide"
+                  className="px-4 py-2 text-[13px] font-medium text-[#cccccc] hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:pointer-events-none inline-flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Prev</span>
+                </button>
+                <div className="w-px h-4 bg-white/[0.12]" />
+                <button
+                  type="button"
+                  onClick={() => goToSlide(slide + 1)}
+                  disabled={slide >= TOTAL_SLIDES}
+                  aria-label="Next slide"
+                  className="px-4 py-2 text-[13px] font-medium text-[#cccccc] hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:pointer-events-none inline-flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
 
-          <div className="flex items-center border border-white/[0.12] bg-[#0b0b0b]">
-            <button
-              type="button"
-              onClick={() => goToSlide(slide - 1)}
-              disabled={slide <= 1}
-              aria-label="Previous slide"
-              className="px-3 py-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#a6a09a] hover:text-white hover:bg-[#191919] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-            >
-              Prev
-            </button>
-            <div className="w-px h-5 bg-white/[0.11]" />
-            <button
-              type="button"
-              onClick={() => goToSlide(slide + 1)}
-              disabled={slide >= TOTAL_SLIDES}
-              aria-label="Next slide"
-              className="px-3 py-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#a6a09a] hover:text-white hover:bg-[#191919] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-            >
-              Next
-            </button>
-          </div>
+              <div
+                style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
+                className="px-3.5 py-2 rounded-full bg-[#0d0908]/75 border border-white/[0.1] text-[14px] tabular-nums backdrop-blur-md"
+              >
+                <span className="text-white font-semibold">{slide}</span>
+                <span className="text-[#868f97]"> / {TOTAL_SLIDES}</span>
+              </div>
+            </div>
+          </footer>
 
-          <div
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="text-[20px] tabular-nums leading-none"
-          >
-            <span className="text-white font-bold">
-              {String(slide).padStart(2, '0')}
-            </span>
-            <span className="text-[#868f97]"> / 0{TOTAL_SLIDES}</span>
+          {/* Subtle Bottom Progress Line */}
+          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/[0.05] z-30">
+            <div
+              style={{ transform: `scaleX(${slide / TOTAL_SLIDES})` }}
+              className="h-full w-full bg-gradient-to-r from-[#ff6a2b] via-[#ff9d5c] to-[#ffd9a8] origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
           </div>
-        </div>
-
-        {/* Bottom-Edge Progress Hairline */}
-        <div className="absolute bottom-[32px] left-[32px] right-[32px] h-[3px] bg-white/[0.06] z-30">
-          <div
-            style={{ transform: `scaleX(${slide / TOTAL_SLIDES})` }}
-            className="h-full w-full bg-[#ff6a2b] origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,0.84,0.24,1)]"
-          />
         </div>
       </div>
 
-      {/* Speaker Notes Drawer */}
+      {/* Floating Glass Speaker Notes Drawer */}
       {notesOpen && (
         <div
           data-no-slide-nav
-          className="absolute bottom-5 left-1/2 -translate-x-1/2 z-50 w-[min(960px,92vw)] border border-white/[0.18] bg-[#0b0b0b]/95 backdrop-blur-md p-5"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 w-[min(920px,92vw)] rounded-[20px] border border-[#ffd9a8]/20 bg-[#120d0b]/95 backdrop-blur-xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.8)]"
         >
-          <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.11]">
+          <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-3">
-              <span
-                style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#ff9d5c] tabular-nums"
-              >
-                SLIDE 0{slide} / 0{TOTAL_SLIDES} · ~10S
+              <span className="px-2.5 py-1 rounded-full bg-[#ff6a2b]/15 border border-[#ff9d5c]/30 text-[12px] font-medium text-[#ff9d5c] tabular-nums">
+                Slide {slide} of {TOTAL_SLIDES}
               </span>
-              <span className="text-[13px] font-semibold text-white">
+              <span className="text-[14px] font-semibold text-white">
                 {noteInfo.title}
               </span>
             </div>
@@ -640,12 +556,12 @@ export function PitchDeckView() {
               type="button"
               onClick={() => setNotesOpen(false)}
               aria-label="Close speaker notes"
-              className="w-8 h-8 border border-white/[0.12] bg-[#131313] text-[#a6a09a] hover:text-white inline-flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-full border border-white/[0.12] bg-white/[0.04] text-[#a6a09a] hover:text-white inline-flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="mt-3 text-[15px] leading-[1.55] text-white/90">
+          <p className="mt-3 text-[15px] leading-[1.6] text-[#f8f8f5]/90">
             {noteInfo.script}
           </p>
         </div>
@@ -655,139 +571,111 @@ export function PitchDeckView() {
 }
 
 /* ============================================================================
-   SLIDE 1 · HERO (KrillBill Logo Centerpiece + Live Telemetry Strip)
+   SLIDE 1 · HERO (KrillBill Ember Flare Horizon Slab)
    ============================================================================ */
 const SlideHero = React.memo(function SlideHero({
-  liveWhalesCount,
+  liveWhales,
   poolCount,
-  reducedMotion,
 }: {
-  liveWhalesCount: number;
+  liveWhales: WhaleCandidate[];
   poolCount: number | null;
-  reducedMotion: boolean;
 }) {
-  const typedText = useTypedLoop(HERO_TYPED_LINES, true, reducedMotion);
+  const leadWhale = liveWhales[0] ?? null;
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center px-[120px]">
-      {/* Radial ember glow centered behind the reticle */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[110px] left-1/2 -translate-x-1/2 w-[820px] h-[460px] bg-[radial-gradient(ellipse_at_center,rgba(255,106,43,0.18)_0%,transparent_66%)]"
-      />
-
-      {/* Precision Calibration Reticle + KrillLogo */}
+    <div className="relative w-full h-full flex flex-col items-center justify-center px-[120px] text-center">
+      {/* Live Status Pill */}
       <div
         style={{ '--d': 0.04 } as React.CSSProperties}
-        className="pitch-stagger-scale relative flex flex-col items-center mb-9"
+        className="pitch-stagger inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#120d0b]/80 border border-[#ffd9a8]/25 backdrop-blur-md mb-8"
       >
-        <div className="relative w-[300px] h-[300px] border border-white/[0.14] bg-[#0b0b0b] flex items-center justify-center">
-          <CornerBrackets size={18} colorClass="border-[#ff6a2b]" />
-
-          <svg
-            viewBox="0 0 300 300"
-            className="pointer-events-none absolute inset-0 w-full h-full"
-            aria-hidden="true"
-          >
-            <circle
-              cx="150"
-              cy="150"
-              r="126"
-              fill="none"
-              stroke="rgba(255,255,255,0.08)"
-              strokeWidth="1"
-              strokeDasharray="3 7"
-            />
-            <circle
-              cx="150"
-              cy="150"
-              r="102"
-              fill="none"
-              stroke="rgba(255,106,43,0.26)"
-              strokeWidth="1"
-            />
-            <line x1="0" y1="150" x2="32" y2="150" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
-            <line x1="268" y1="150" x2="300" y2="150" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
-            <line x1="150" y1="0" x2="150" y2="32" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
-            <line x1="150" y1="268" x2="150" y2="300" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
-          </svg>
-
-          <KrillLogo size={172} />
-        </div>
-
-        <div className="mt-5 flex items-center gap-3">
-          <span className="text-[36px] font-bold tracking-[-0.04em] text-white leading-none">
-            Krill<span className="text-[#ff9d5c]">Bill</span>
-          </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#4ebe96]" />
-          <span
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#868f97]"
-          >
-            SOLANA COPY-TRADE REALITY CHECK
-          </span>
-        </div>
+        <span className="w-2 h-2 rounded-full bg-[#34d399] shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
+        <span className="text-[14px] font-medium text-[#ffd9a8]">
+          Copy-trade checker for Solana
+        </span>
       </div>
 
-      {/* Headline */}
+      {/* Floating KrillLogo Medallion */}
+      <div
+        style={{ '--d': 0.1 } as React.CSSProperties}
+        className="pitch-stagger-scale mb-7 p-4 rounded-[28px] bg-[#120d0b]/75 border border-[#ffd9a8]/25 shadow-[0_24px_64px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,245,230,0.18)] backdrop-blur-md"
+      >
+        <KrillLogo size={96} />
+      </div>
+
+      {/* Editorial Headline */}
       <h1
-        style={{ '--d': 0.14 } as React.CSSProperties}
-        className="pitch-stagger text-[62px] font-bold leading-[1.03] tracking-[-0.04em] text-center text-white"
+        style={{ '--d': 0.16 } as React.CSSProperties}
+        className="pitch-stagger max-w-[1280px] text-[82px] font-medium leading-[1.03] tracking-[-0.045em] text-[#f8f8f5]"
       >
         Copying a whale?{' '}
-        <span className="text-[#ff9d5c]">See what you&apos;d actually make.</span>
+        <span className="text-[#f8f8f5]/72">
+          See what you&apos;d actually make.
+        </span>
       </h1>
 
-      {/* Subtitle */}
+      {/* Plain-English Copy */}
       <p
-        style={{ '--d': 0.22 } as React.CSSProperties}
-        className="pitch-stagger mt-4 max-w-[980px] text-[23px] leading-[1.42] text-center text-[#a6a09a]"
+        style={{ '--d': 0.24 } as React.CSSProperties}
+        className="pitch-stagger mt-6 max-w-[820px] text-[24px] leading-[1.5] text-[#f8f8f5]/82 font-normal"
       >
-        Audit any Solana wallet before you copy a single trade — deterministic latency decay,
-        pool slippage modeling, AI Whale Autopsy, and live{' '}
-        <span className="text-white font-semibold">Jupiter</span> guardrails powered by{' '}
-        <span className="text-white font-semibold">CoinGecko Pro</span>.
+        Paste a Solana wallet and replay its trades a few seconds late. See how
+        price moves and pool slippage cut into returns, read an AI trader
+        profile, and check live Jupiter quotes with CoinGecko Pro data.
       </p>
 
-      {/* Recessed Ticker Bar */}
+      {/* Glassmorphic Hero Summary Bar (Live CoinGecko Preview) */}
       <div
-        style={{ '--d': 0.3, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
-        className="pitch-stagger mt-7 px-6 py-3 border border-white/[0.14] bg-[#0b0b0b] flex items-center gap-3 min-w-[680px] justify-center"
+        style={{ '--d': 0.32 } as React.CSSProperties}
+        className="pitch-stagger mt-11 rounded-[22px] bg-[#120d0b]/85 border border-[#ffd9a8]/22 backdrop-blur-xl px-8 py-5 shadow-[0_24px_64px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,245,230,0.14)] flex items-center gap-8"
       >
-        <span className="text-[#ff6a2b] text-[18px] font-bold">&gt;_</span>
-        <span className="text-[18px] text-[#f8f8f5] tracking-[0.01em] tabular-nums">
-          {typedText}
-        </span>
-        <span className="pitch-cursor" aria-hidden="true" />
-      </div>
+        <div className="flex items-center gap-3 text-left">
+          <div className="w-10 h-10 rounded-full bg-[#34d399]/15 border border-[#34d399]/35 flex items-center justify-center text-[#34d399]">
+            <Activity className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-[12px] text-[#a6a09a] font-medium">Live Solana feed</div>
+            <div className="text-[16px] font-semibold text-white tabular-nums">
+              {poolCount
+                ? `${poolCount} trending pools indexed`
+                : 'CoinGecko Pro onchain data'}
+            </div>
+          </div>
+        </div>
 
-      {/* Bottom Hairline Telemetry Strip */}
-      <div
-        style={{ '--d': 0.38 } as React.CSSProperties}
-        className="pitch-stagger mt-7 grid grid-cols-3 divide-x divide-white/[0.11] border border-white/[0.11] bg-[#0b0b0b] text-[15px] tabular-nums"
-      >
-        <div className="px-7 py-3.5 flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-[#4ebe96]" />
-          <span className="text-[#868f97] uppercase text-[12px] tracking-[0.08em]">
-            Solana Feed
-          </span>
-          <span className="text-white font-semibold">
-            {poolCount
-              ? `${poolCount} Trending Pools · ${liveWhalesCount || 3}+ Whales`
-              : 'Live CoinGecko Pro Onchain'}
-          </span>
+        <div className="w-px h-10 bg-white/[0.1]" />
+
+        <div className="flex items-center gap-3 text-left">
+          <div className="w-10 h-10 rounded-full bg-[#ff9d5c]/15 border border-[#ff9d5c]/35 flex items-center justify-center text-[#ff9d5c]">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-[12px] text-[#a6a09a] font-medium">Real numbers only</div>
+            <div className="text-[16px] font-semibold text-white">
+              CoinGecko &amp; Jupiter math
+            </div>
+          </div>
         </div>
-        <div className="px-7 py-3.5 flex items-center gap-2.5">
-          <span className="text-[#868f97] uppercase text-[12px] tracking-[0.08em]">
-            Math Engine
-          </span>
-          <span className="text-white font-semibold">100% Deterministic · Zero Fakes</span>
-        </div>
-        <div className="px-7 py-3.5 flex items-center gap-2.5">
-          <span className="text-[#868f97] uppercase text-[12px] tracking-[0.08em]">
-            Access
-          </span>
-          <span className="text-white font-semibold">Read-Only · No Wallet Required</span>
+
+        <div className="w-px h-10 bg-white/[0.1]" />
+
+        <div className="flex items-center gap-3 text-left">
+          <div className="w-10 h-10 rounded-full bg-[#479ffa]/15 border border-[#479ffa]/35 flex items-center justify-center text-[#479ffa]">
+            <Wallet className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-[12px] text-[#a6a09a] font-medium">
+              {leadWhale ? `Top trending ($${leadWhale.tokenSymbol})` : 'Read-only access'}
+            </div>
+            <div
+              style={{ fontFamily: leadWhale ? 'var(--font-jetbrains-mono)' : undefined }}
+              className="text-[16px] font-semibold text-white tabular-nums"
+            >
+              {leadWhale
+                ? `${formatShortAddr(leadWhale.address)} · ${formatCompactUsd(leadWhale.realizedPnlUsd)}`
+                : 'No wallet connection needed'}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -795,935 +683,841 @@ const SlideHero = React.memo(function SlideHero({
 });
 
 /* ============================================================================
-   SLIDE 2 · THE PROBLEM (Whale PnL vs. Copier Reality)
+   SLIDE 2 · THE PROBLEM (Curved Equity Decay Visual + Plain-English Cards)
    ============================================================================ */
 const SlideProblem = React.memo(function SlideProblem() {
-  const faults = [
+  const reasons = [
     {
-      code: 'FAULT 01',
-      title: 'Latency destroys the entry',
-      detail:
-        'By the time a copy-trade alert fires (2s–60s late), the token has already spiked past the whale’s entry price.',
-      status: 'LATE FILL',
+      title: 'By the time you buy, the price has moved',
+      body: 'Copy-trade alerts arrive 2 to 60 seconds after the whale buys. On fast Solana tokens, that delay eats most of the gain.',
+      tag: 'Late fills',
+      dot: 'bg-[#ff9d5c]',
     },
     {
-      code: 'FAULT 02',
-      title: 'Thin pools punish followers',
-      detail:
-        'When a whale buys into a shallow Solana DEX pool, you buy right after them at steep slippage and price impact.',
-      status: 'HIGH SLIPPAGE',
+      title: 'Small pools punish followers',
+      body: 'When a whale buys into a shallow Solana DEX pool, the price jumps right away. Buying after them means paying heavy slippage.',
+      tag: 'Pool slippage',
+      dot: 'bg-[#fb7185]',
     },
     {
-      code: 'FAULT 03',
-      title: 'Exit liquidity traps',
-      detail:
-        'Many leaderboard wallets snipe launches and dump seconds later — turning their followers into exit liquidity.',
-      status: 'TOXIC TRAP',
-    },
-  ];
-
-  const realityGap = [
-    {
-      step: 'T + 0.0s',
-      actor: 'Whale buys first',
-      note: 'Enters thin Solana pool at base price',
-      badge: 'GREEN PNL',
-      tone: 'emerald' as const,
-    },
-    {
-      step: 'T + 5.0s',
-      actor: 'Copy alert fires',
-      note: 'Price has already jumped on-chain',
-      badge: 'DRIFT',
-      tone: 'amber' as const,
-    },
-    {
-      step: 'T + 10.0s',
-      actor: 'Copier (Krill) fills late',
-      note: 'Pays worse entry + AMM price impact',
-      badge: 'SLIPPAGE',
-      tone: 'rose' as const,
-    },
-    {
-      step: 'T + 45.0s',
-      actor: 'Whale sells into volume',
-      note: 'Whale locks profit while copier is underwater',
-      badge: 'NET LOSS',
-      tone: 'rose' as const,
+      title: 'Some top traders sell into their copiers',
+      body: 'Leaderboard wallets often snipe launches and exit seconds later, leaving anyone who copied them holding the bag.',
+      tag: 'Exit liquidity',
+      dot: 'bg-[#fb7185]',
     },
   ];
 
   return (
-    <div className="relative w-full h-full px-[110px] pt-[122px] pb-[106px] grid grid-cols-[1.06fr_0.94fr] gap-[64px] items-center">
-      {/* Left: Problem Statement + Fault Table */}
+    <div className="relative w-full h-full px-[104px] pt-[126px] pb-[110px] grid grid-cols-[1.02fr_0.98fr] gap-[56px] items-center">
+      {/* Left: Editorial Problem Narrative */}
       <div className="flex flex-col justify-between h-full max-h-[760px]">
         <div>
-          <div
-            style={{ '--d': 0.04, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
-            className="pitch-stagger text-[16px] font-semibold uppercase tracking-[0.14em] text-[#ff9d5c] mb-4"
-          >
-            01 // THE PROBLEM
-          </div>
+          <span className="pitch-stagger inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ff6a2b]/12 border border-[#ff9d5c]/30 text-[13px] font-medium text-[#ff9d5c] mb-5">
+            The problem
+          </span>
           <h2
-            style={{ '--d': 0.12 } as React.CSSProperties}
-            className="pitch-stagger text-[68px] font-bold leading-[1.0] tracking-[-0.045em] text-white"
+            style={{ '--d': 0.08 } as React.CSSProperties}
+            className="pitch-stagger text-[62px] font-medium leading-[1.04] tracking-[-0.045em] text-white"
           >
-            Whale PnL is a mirage.
-            <br />
-            <span className="text-[#ff9d5c]">Copiers pay the bill.</span>
+            A whale&apos;s profit is{' '}
+            <span className="text-[#a6a09a]">rarely the profit you get.</span>
           </h2>
           <p
-            style={{ '--d': 0.2 } as React.CSSProperties}
-            className="pitch-stagger mt-5 text-[23px] leading-[1.42] text-[#a6a09a] max-w-[760px]"
+            style={{ '--d': 0.14 } as React.CSSProperties}
+            className="pitch-stagger mt-5 text-[21px] leading-[1.5] text-[#a6a09a] max-w-[680px]"
           >
-            Wallet trackers show what a whale made — never what{' '}
-            <span className="text-white font-semibold">you would actually make</span>{' '}
-            copying them a few seconds later.
+            Wallet trackers show what the whale made. They skip what happens
+            when you buy 10 seconds later on a thin Solana pool.
           </p>
         </div>
 
-        <div
-          style={{ '--d': 0.28 } as React.CSSProperties}
-          className="pitch-stagger border border-white/[0.14] bg-[#0b0b0b] divide-y divide-white/[0.11]"
-        >
-          {faults.map((f) => (
-            <div key={f.code} className="px-6 py-5 flex items-center justify-between gap-6">
-              <div className="min-w-0">
-                <div className="flex items-center gap-3">
-                  <span
-                    style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                    className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#e06c75]"
-                  >
-                    {f.code}
-                  </span>
-                  <span className="text-[22px] font-bold tracking-[-0.02em] text-white">
-                    {f.title}
-                  </span>
+        <div className="flex flex-col gap-4">
+          {reasons.map((item, idx) => (
+            <div
+              key={item.title}
+              style={{ '--d': 0.2 + idx * 0.07 } as React.CSSProperties}
+              className="pitch-stagger rounded-[18px] bg-[#131313] border border-white/[0.07] px-6 py-5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-start justify-between gap-5"
+            >
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span className={`w-2 h-2 rounded-full ${item.dot}`} />
+                  <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-white">
+                    {item.title}
+                  </h3>
                 </div>
-                <p className="mt-1 text-[17px] text-[#a6a09a] leading-[1.35]">{f.detail}</p>
+                <p className="mt-1.5 text-[16px] leading-[1.45] text-[#a6a09a]">
+                  {item.body}
+                </p>
               </div>
-              <span
-                style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                className="shrink-0 px-3 py-1 border border-[#e06c75]/40 bg-[#e06c75]/[0.1] text-[12px] font-semibold uppercase tracking-[0.08em] text-[#fb7185]"
-              >
-                {f.status}
+              <span className="shrink-0 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[12px] font-medium text-[#cccccc]">
+                {item.tag}
               </span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Right: Chronological Copy-Trade Decay Rack */}
+      {/* Right: KrillBill Curved Equity Decay Visual Card */}
       <div
-        style={{ '--d': 0.22 } as React.CSSProperties}
-        className="pitch-stagger border border-white/[0.14] bg-[#0b0b0b] flex flex-col justify-between h-full max-h-[760px]"
+        style={{ '--d': 0.18 } as React.CSSProperties}
+        className="pitch-stagger rounded-[24px] bg-[#131313] border border-[#ffd9a8]/14 p-8 shadow-[0_28px_72px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,245,230,0.08)] flex flex-col justify-between h-full max-h-[760px]"
       >
-        <div className="px-6 py-4 border-b border-white/[0.11] bg-[#131313] flex items-center justify-between">
-          <span
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#a6a09a]"
-          >
-            WHY BLIND COPY-TRADING FAILS
-          </span>
-          <span
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#fb7185]"
-          >
-            <TrendingDown className="w-4 h-4" />
-            ALPHA DECAY
-          </span>
-        </div>
-
-        <div className="p-6 flex-1 flex flex-col justify-between">
-          {realityGap.map((item, idx) => {
-            const badgeStyle =
-              item.tone === 'emerald'
-                ? 'border-[#4ebe96]/40 bg-[#4ebe96]/10 text-[#4ebe96]'
-                : item.tone === 'amber'
-                ? 'border-[#ff9d5c]/40 bg-[#ff9d5c]/10 text-[#ff9d5c]'
-                : 'border-[#e06c75]/40 bg-[#e06c75]/10 text-[#fb7185]';
-
-            return (
-              <React.Fragment key={item.step}>
-                <div
-                  style={{ '--d': 0.28 + idx * 0.06 } as React.CSSProperties}
-                  className="pitch-stagger border border-white/[0.12] bg-[#131313] px-5 py-4.5 flex items-center justify-between gap-4"
-                >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <span
-                      style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                      className="px-3 py-1.5 border border-white/[0.12] bg-[#0b0b0b] text-[14px] font-bold text-[#ff9d5c] shrink-0 tabular-nums"
-                    >
-                      {item.step}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-[20px] font-bold text-white leading-tight">
-                        {item.actor}
-                      </div>
-                      <div className="text-[15px] text-[#868f97] mt-0.5 truncate">
-                        {item.note}
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                    className={`shrink-0 px-2.5 py-1 border text-[11px] font-semibold uppercase tracking-[0.08em] ${badgeStyle}`}
-                  >
-                    {item.badge}
-                  </span>
-                </div>
-
-                {idx < realityGap.length - 1 && (
-                  <div
-                    aria-hidden="true"
-                    className="mx-auto h-4 w-px border-l border-dashed border-[#ff6a2b]/45"
-                  />
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
-
-        <div
-          style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-          className="px-6 py-4 border-t border-white/[0.11] bg-[#131313] flex items-center justify-between text-[13px] font-semibold uppercase tracking-[0.1em]"
-        >
-          <span className="text-[#fb7185]">WHALE PROFIT ≠ COPIER PROFIT</span>
-          <span className="text-[#868f97]">RISK MUST BE MODELED FIRST</span>
-        </div>
-      </div>
-    </div>
-  );
-});
-
-/* ============================================================================
-   SLIDE 3 · WHAT KRILLBILL DOES (Orthogonal Dotted LED Schematic)
-   ============================================================================ */
-const SlideSolution = React.memo(function SlideSolution({
-  reducedMotion,
-}: {
-  reducedMotion: boolean;
-}) {
-  const pillars = [
-    {
-      num: '01',
-      title: 'Copyability Score',
-      body: 'Transparent 0–100 score across latency resilience, pool depth, hold time, and consistency.',
-      meta: 'COPYABLE · CAUTION · TOXIC_TRAP',
-      icon: Gauge,
-      left: 0,
-      pinX: 198,
-    },
-    {
-      num: '02',
-      title: 'Latency Decay Replay',
-      body: 'Simulates every historical trade 2s to 60s late at your exact clip size ($10–$100+) using real OHLCV.',
-      meta: 'WHALE PNL VS. KRILL PNL',
-      icon: SlidersHorizontal,
-      left: 428,
-      pinX: 626,
-    },
-    {
-      num: '03',
-      title: 'AI Whale Autopsy',
-      body: 'Classifies traders (Sniper Shark, Momentum Orca, Exit Liquidity Bait, Deep-Water Whale) on verified math.',
-      meta: 'PLAIN-ENGLISH RISK MEMO + Q&A',
-      icon: Brain,
-      left: 856,
-      pinX: 1054,
-    },
-    {
-      num: '04',
-      title: 'Krill Shield + Jupiter',
-      body: 'Applies max-latency, min-liquidity, and slippage guardrails — verified live against Jupiter Swap quotes.',
-      meta: 'EXECUTABLE SAFETY LIMITS',
-      icon: ShieldCheck,
-      left: 1284,
-      pinX: 1482,
-    },
-  ];
-
-  const busY = 182;
-
-  return (
-    <div className="relative w-full h-full px-[120px] pt-[112px] pb-[96px] flex flex-col items-center justify-between">
-      <div className="text-center max-w-[1400px]">
-        <div
-          style={{ '--d': 0.04, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
-          className="pitch-stagger text-[16px] font-semibold uppercase tracking-[0.14em] text-[#ff9d5c] mb-3"
-        >
-          02 // WHAT KRILLBILL DOES
-        </div>
-        <p
-          style={{ '--d': 0.1 } as React.CSSProperties}
-          className="pitch-stagger text-[26px] text-[#a6a09a] leading-snug"
-        >
-          Stop guessing whether a whale&apos;s edge survives copy-trade latency.
-        </p>
-        <h2
-          style={{ '--d': 0.16 } as React.CSSProperties}
-          className="pitch-stagger mt-1.5 text-[52px] font-bold leading-[1.06] tracking-[-0.035em] text-white"
-        >
-          <span className="text-[#ff9d5c]">KrillBill</span> turns raw wallet history into a clear copy-trade verdict.
-        </h2>
-      </div>
-
-      {/* Exact-Coordinate 1680x540 Schematic Container */}
-      <div className="relative w-[1680px] h-[540px] mx-auto">
-        <svg
-          viewBox="0 0 1680 540"
-          className="pointer-events-none absolute inset-0 w-full h-full z-10"
-          aria-hidden="true"
-        >
-          {pillars.map((p, idx) => {
-            const d = `M 840 128 L 840 ${busY} L ${p.pinX} ${busY} L ${p.pinX} 236`;
-            return (
-              <g key={p.num}>
-                <path
-                  d={d}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.18)"
-                  strokeWidth="3"
-                  strokeDasharray="3 9"
-                  strokeLinecap="square"
-                />
-                <path
-                  d={d}
-                  fill="none"
-                  stroke="#ff6a2b"
-                  strokeWidth="3"
-                  strokeDasharray="3 9 3 9 3 9 3 168"
-                  strokeLinecap="square"
-                  style={{ animationDelay: `${idx * 0.25}s` }}
-                  className={reducedMotion ? '' : 'pitch-led-flow'}
-                />
-                <rect x={p.pinX - 4} y={232} width="8" height="8" fill="#ff6a2b" />
-              </g>
-            );
-          })}
-
-          <rect x={836} y={124} width="8" height="8" fill="#ff6a2b" />
-          <rect x={836} y={busY - 4} width="8" height="8" fill="#ff6a2b" />
-        </svg>
-
-        {/* Master Hub Box */}
-        <div
-          style={{ left: 570, top: 10, width: 540, height: 118, '--d': 0.22 } as React.CSSProperties}
-          className="pitch-stagger-scale absolute z-20 border border-[#ff6a2b]/65 bg-[#140d09] px-7 flex items-center gap-5 shadow-[0_0_48px_-14px_rgba(255,106,43,0.35)]"
-        >
-          <CornerBrackets size={10} colorClass="border-[#ff6a2b]" />
-          <KrillLogo size={52} />
-          <div className="min-w-0">
-            <div className="text-[28px] font-bold tracking-[-0.03em] text-white leading-none">
-              Krill<span className="text-[#ff9d5c]">Bill</span> Terminal
+        <div className="flex items-center justify-between pb-5 border-b border-dashed border-[#2a2523]">
+          <div className="flex items-center gap-3">
+            <MoeWhaleIcon size={34} />
+            <div>
+              <div className="text-[18px] font-semibold text-white">
+                Whale vs. copier return
+              </div>
+              <div className="text-[13px] text-[#a6a09a]">
+                What a 10-second delay does on a small Solana pool
+              </div>
             </div>
-            <div
+          </div>
+          <span
+            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
+            className="px-3 py-1.5 rounded-full bg-[#fb7185]/12 border border-[#fb7185]/30 text-[12px] font-medium text-[#fb7185]"
+          >
+            +10s delay
+          </span>
+        </div>
+
+        {/* Smooth Curved SVG Decay Chart (KrillBill visual signature) */}
+        <div className="relative my-6 rounded-[18px] bg-[#0b0b0b] border border-white/[0.06] p-6">
+          <div className="flex items-center justify-between mb-4 text-[13px]">
+            <div className="flex items-center gap-5">
+              <span className="inline-flex items-center gap-2 text-[#34d399] font-medium">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#34d399]" />
+                Whale fills (T+0s)
+              </span>
+              <span className="inline-flex items-center gap-2 text-[#fb7185] font-medium">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#fb7185]" />
+                Krill copier (T+10s)
+              </span>
+            </div>
+            <span
               style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-              className="mt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#ff9d5c]"
+              className="text-[#868f97]"
             >
-              COINGECKO PRO + JUPITER + AI AUTOPSY
+              Cumulative Return
+            </span>
+          </div>
+
+          <svg viewBox="0 0 640 280" className="w-full h-[270px]" aria-hidden="true">
+            <defs>
+              <linearGradient id="whaleFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#34d399" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#34d399" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="krillFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fb7185" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#fb7185" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            {/* Horizontal subtle grid lines */}
+            {[45, 105, 165, 225].map((y) => (
+              <line
+                key={y}
+                x1="16"
+                y1={y}
+                x2="624"
+                y2={y}
+                stroke="rgba(255,255,255,0.06)"
+                strokeDasharray="4 6"
+              />
+            ))}
+
+            {/* Zero baseline */}
+            <line
+              x1="16"
+              y1="165"
+              x2="624"
+              y2="165"
+              stroke="rgba(255,255,255,0.18)"
+              strokeWidth="1.2"
+            />
+
+            {/* Whale area & curve */}
+            <path
+              d="M 24 165 C 120 140, 210 112, 320 90 C 430 68, 520 56, 616 38 L 616 165 Z"
+              fill="url(#whaleFill)"
+            />
+            <path
+              d="M 24 165 C 120 140, 210 112, 320 90 C 430 68, 520 56, 616 38"
+              fill="none"
+              stroke="#34d399"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+
+            {/* Krill area & curve */}
+            <path
+              d="M 24 165 C 130 176, 230 192, 340 208 C 445 224, 535 236, 616 246 L 616 165 Z"
+              fill="url(#krillFill)"
+            />
+            <path
+              d="M 24 165 C 130 176, 230 192, 340 208 C 445 224, 535 236, 616 246"
+              fill="none"
+              stroke="#fb7185"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeDasharray="8 6"
+            />
+
+            {/* Alpha Decay vertical callout */}
+            <line
+              x1="540"
+              y1="52"
+              x2="540"
+              y2="236"
+              stroke="#ff9d5c"
+              strokeWidth="1.5"
+              strokeDasharray="3 4"
+            />
+            <circle cx="540" cy="52" r="5" fill="#34d399" />
+            <circle cx="540" cy="236" r="5" fill="#fb7185" />
+            <rect
+              x="444"
+              y="128"
+              width="176"
+              height="32"
+              rx="16"
+              fill="#1f130d"
+              stroke="rgba(255,157,92,0.45)"
+            />
+            <text
+              x="532"
+              y="149"
+              textAnchor="middle"
+              fill="#ffd9a8"
+              fontSize="13"
+              fontWeight="600"
+            >
+              Profit lost to delay
+            </text>
+          </svg>
+        </div>
+
+        {/* Bottom Metric Comparison Pills */}
+        <div className="grid grid-cols-3 gap-4">
+          <div className="rounded-[14px] bg-[#0b0b0b] border border-white/[0.06] p-4">
+            <div className="text-[12px] text-[#868f97]">Whale entry</div>
+            <div className="text-[20px] font-semibold text-[#34d399] mt-1">
+              First in
+            </div>
+            <div className="text-[12.5px] text-[#a6a09a] mt-0.5">
+              Buys before the spike
+            </div>
+          </div>
+          <div className="rounded-[14px] bg-[#0b0b0b] border border-white/[0.06] p-4">
+            <div className="text-[12px] text-[#868f97]">Copier cost</div>
+            <div className="text-[20px] font-semibold text-[#ff9d5c] mt-1">
+              Delay + slippage
+            </div>
+            <div className="text-[12.5px] text-[#a6a09a] mt-0.5">
+              Adds up on every trade
+            </div>
+          </div>
+          <div className="rounded-[14px] bg-[#0b0b0b] border border-white/[0.06] p-4">
+            <div className="text-[12px] text-[#868f97]">Without a check</div>
+            <div className="text-[20px] font-semibold text-[#fb7185] mt-1">
+              Blind risk
+            </div>
+            <div className="text-[12.5px] text-[#a6a09a] mt-0.5">
+              No limits before swapping
             </div>
           </div>
         </div>
-
-        {/* 4 Equal Feature Bays */}
-        {pillars.map((pillar, i) => {
-          const Icon = pillar.icon;
-          return (
-            <div
-              key={pillar.num}
-              style={{
-                left: pillar.left,
-                top: 236,
-                width: 396,
-                height: 294,
-                '--d': 0.3 + i * 0.07,
-              } as React.CSSProperties}
-              className="pitch-stagger absolute z-20 border border-white/[0.13] bg-[#0b0b0b] p-7 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  <div className="w-11 h-11 border border-white/[0.14] bg-[#131313] flex items-center justify-center text-[#ff9d5c]">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span
-                    style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                    className="text-[18px] text-[#868f97] tabular-nums"
-                  >
-                    {pillar.num}
-                  </span>
-                </div>
-                <h3 className="text-[26px] font-bold tracking-[-0.025em] text-white leading-tight">
-                  {pillar.title}
-                </h3>
-                <p className="mt-3 text-[18px] text-[#a6a09a] leading-[1.42]">
-                  {pillar.body}
-                </p>
-              </div>
-              <div
-                style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                className="pt-4 border-t border-white/[0.08] text-[12px] font-semibold uppercase tracking-[0.06em] text-[#ff9d5c]"
-              >
-                {pillar.meta}
-              </div>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
 });
 
 /* ============================================================================
-   SLIDE 4 · HOW TO USE IT (4 Easy Steps + App Tab Map)
+   SLIDE 3 · WHAT KRILLBILL DOES (Editorial 2x2 Bento Grid with UI Previews)
+   ============================================================================ */
+const SlideSolution = React.memo(function SlideSolution() {
+  return (
+    <div className="relative w-full h-full px-[104px] pt-[122px] pb-[104px] flex flex-col justify-between">
+      {/* Header */}
+      <div className="flex items-end justify-between gap-8">
+        <div>
+          <span className="pitch-stagger inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ff6a2b]/12 border border-[#ff9d5c]/30 text-[13px] font-medium text-[#ff9d5c] mb-4">
+            What KrillBill does
+          </span>
+          <h2
+            style={{ '--d': 0.08 } as React.CSSProperties}
+            className="pitch-stagger text-[56px] font-medium leading-[1.04] tracking-[-0.045em] text-white"
+          >
+            What KrillBill checks{' '}
+            <span className="text-[#a6a09a]">before you copy a wallet.</span>
+          </h2>
+        </div>
+        <p
+          style={{ '--d': 0.14 } as React.CSSProperties}
+          className="pitch-stagger max-w-[440px] text-[18px] leading-[1.48] text-[#a6a09a] text-right"
+        >
+          CoinGecko and Jupiter do all the math. The AI only explains the
+          numbers.
+        </p>
+      </div>
+
+      {/* 2x2 Rounded Charcoal Bento Grid */}
+      <div className="grid grid-cols-2 gap-6 mt-7 flex-1 max-h-[640px]">
+        {/* Card 1: Copyability Score */}
+        <div
+          style={{ '--d': 0.16 } as React.CSSProperties}
+          className="pitch-stagger rounded-[22px] bg-[#131313] border border-white/[0.08] p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,245,230,0.06)] flex flex-col justify-between"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 text-[#ff9d5c] text-[14px] font-medium mb-2">
+                <Gauge className="w-4 h-4" />
+                <span>Copyability Score</span>
+              </div>
+              <h3 className="text-[28px] font-semibold tracking-[-0.03em] text-white">
+                0 to 100 rating
+              </h3>
+              <p className="mt-2 text-[17px] leading-[1.45] text-[#a6a09a]">
+                Rates each wallet based on delay impact, pool size, how long
+                they hold, and how often they win.
+              </p>
+            </div>
+            <div className="shrink-0 rounded-[16px] bg-[#0b0b0b] border border-[#34d399]/30 px-4 py-3 text-center">
+              <div
+                style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
+                className="text-[30px] font-bold text-[#34d399] leading-none tabular-nums"
+              >
+                0-100
+              </div>
+              <div className="text-[11px] font-medium text-[#a6a09a] mt-1.5">
+                COPYABLE / TRAP
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2.5 pt-4 border-t border-white/[0.06] text-[13px]">
+            {['Delay', 'Pool size', 'Hold time', 'Win rate'].map((m) => (
+              <div
+                key={m}
+                className="rounded-full bg-[#0b0b0b] border border-white/[0.06] py-1.5 px-3 text-center text-[#cccccc]"
+              >
+                {m}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Card 2: Latency & Slippage Replay */}
+        <div
+          style={{ '--d': 0.22 } as React.CSSProperties}
+          className="pitch-stagger rounded-[22px] bg-[#131313] border border-white/[0.08] p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,245,230,0.06)] flex flex-col justify-between"
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 text-[#ff9d5c] text-[14px] font-medium mb-2">
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Delay simulation</span>
+            </div>
+            <h3 className="text-[28px] font-semibold tracking-[-0.03em] text-white">
+              Replay trades 2s to 60s late
+            </h3>
+            <p className="mt-2 text-[17px] leading-[1.45] text-[#a6a09a]">
+              Uses minute-by-minute CoinGecko prices and real pool sizes to
+              estimate your fill price, slippage, and net profit.
+            </p>
+          </div>
+
+          <div className="rounded-[14px] bg-[#0b0b0b] border border-white/[0.06] px-5 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              {['2s', '5s', '10s', '30s', '60s'].map((s) => (
+                <span
+                  key={s}
+                  style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
+                  className={`px-2.5 py-1 rounded-full text-[12px] font-medium ${
+                    s === '10s'
+                      ? 'bg-[#ff6a2b]/20 border border-[#ff9d5c]/50 text-[#ffd9a8]'
+                      : 'text-[#868f97]'
+                  }`}
+                >
+                  {s}
+                </span>
+              ))}
+            </div>
+            <span className="text-[13px] text-[#a6a09a]">
+              Trade sizes: <strong className="text-white">$10 to $100+</strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Card 3: AI Whale Autopsy */}
+        <div
+          style={{ '--d': 0.28 } as React.CSSProperties}
+          className="pitch-stagger rounded-[22px] bg-[#131313] border border-white/[0.08] p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,245,230,0.06)] flex flex-col justify-between"
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 text-[#ff9d5c] text-[14px] font-medium mb-2">
+              <Brain className="w-4 h-4" />
+              <span>AI Whale Autopsy</span>
+            </div>
+            <h3 className="text-[28px] font-semibold tracking-[-0.03em] text-white">
+              Trader profile &amp; Q&amp;A
+            </h3>
+            <p className="mt-2 text-[17px] leading-[1.45] text-[#a6a09a]">
+              Labels how the wallet trades from its real audit numbers and flags
+              the main risks in plain English.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 pt-3">
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0b0b0b] border border-[#34d399]/30 text-[13px] font-medium text-[#34d399]">
+              <MoeWhaleIcon size={20} framed={false} />
+              Deep-Water Whale
+            </span>
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0b0b0b] border border-[#ff9d5c]/30 text-[13px] font-medium text-[#ff9d5c]">
+              <MoeSharkIcon size={20} framed={false} />
+              Sniper Shark
+            </span>
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0b0b0b] border border-[#fb7185]/30 text-[13px] font-medium text-[#fb7185]">
+              Exit Liquidity Bait
+            </span>
+          </div>
+        </div>
+
+        {/* Card 4: Krill Shield & Jupiter Guard */}
+        <div
+          style={{ '--d': 0.34 } as React.CSSProperties}
+          className="pitch-stagger rounded-[22px] bg-[#131313] border border-[#ff9d5c]/22 p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,217,168,0.1)] flex flex-col justify-between"
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 text-[#34d399] text-[14px] font-medium mb-2">
+              <MoeTurtleIcon size={18} framed={false} />
+              <span>Krill Shield &amp; Jupiter Guard</span>
+            </div>
+            <h3 className="text-[28px] font-semibold tracking-[-0.03em] text-white">
+              Safety limits you can use
+            </h3>
+            <p className="mt-2 text-[17px] leading-[1.45] text-[#a6a09a]">
+              Sets a max delay, minimum pool size, and slippage cap in one
+              click, then checks live Jupiter Swap quotes against those limits.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-3">
+            {[
+              'Skip thin pools',
+              'Max slippage cap',
+              'Live Jupiter quote',
+              'Direct swap link',
+            ].map((rule) => (
+              <span
+                key={rule}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0b0b0b] border border-white/[0.08] text-[13px] text-[#f8f8f5]"
+              >
+                <Check className="w-3.5 h-3.5 text-[#34d399]" />
+                {rule}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+/* ============================================================================
+   SLIDE 4 · HOW TO USE KRILLBILL (4 Easy Steps + App Tab Guide)
    ============================================================================ */
 const SlideHowToUse = React.memo(function SlideHowToUse() {
   const steps = [
     {
-      num: 'STEP 01',
+      num: '1',
+      tab: 'Discover',
       title: 'Pick or paste a wallet',
-      body: 'Open /app and click any live trending Solana whale from CoinGecko — or paste any Solana address. Read-only, zero wallet connect needed.',
-      pill: 'Discover Directory',
+      body: 'Open the app and pick a live trending Solana whale from CoinGecko, or paste any Solana address into the search bar.',
       icon: Compass,
     },
     {
-      num: 'STEP 02',
-      title: 'Set delay & trade size',
-      body: 'Adjust your realistic copy delay (2s–60s) and clip size ($10–$100) to compare the whale’s PnL curve against your simulated Krill PnL.',
-      pill: 'Overview Tab',
+      num: '2',
+      tab: 'Overview',
+      title: 'Set delay and trade size',
+      body: 'Slide your copy delay (2s to 60s) and trade size ($10 to $100) to compare the whale curve with your simulated return.',
       icon: SlidersHorizontal,
     },
     {
-      num: 'STEP 03',
-      title: 'Run Autopsy & Shield',
-      body: 'Read the AI trader archetype (e.g. Sniper Shark or Deep-Water Whale) and click Apply Krill Shield to block thin-pool & high-slippage trades.',
-      pill: 'AI Autopsy + Forensics',
+      num: '3',
+      tab: 'AI Autopsy & Forensics',
+      title: 'Turn on Krill Shield',
+      body: 'Read the trader profile and per-trade slippage table, then click Apply Krill Shield to filter out thin-pool traps.',
       icon: Brain,
     },
     {
-      num: 'STEP 04',
-      title: 'Check live Jupiter quote',
-      body: 'Inspect the whale’s open holdings, fetch a live Jupiter Swap v1 quote with price-impact checks, and open Jupiter only if it passes.',
-      pill: 'Jupiter Guard Tab',
+      num: '4',
+      tab: 'Jupiter Guard',
+      title: 'Check live quote and swap',
+      body: 'Look at what the whale currently holds, pull a live Jupiter quote with price-impact checks, and swap only if it passes.',
       icon: Zap,
     },
   ];
 
-  const archetypes = [
-    {
-      label: 'Deep-Water Whale',
-      desc: 'Liquid pools & patient holds — best candidate to copy',
-      badge: 'COPYABLE',
-      color: 'text-[#4ebe96] border-[#4ebe96]/40 bg-[#4ebe96]/10',
-      icon: <MoeWhaleIcon size={28} framed={false} />,
-    },
-    {
-      label: 'Sniper Shark',
-      desc: 'Sub-minute flips — latency kills copier returns',
-      badge: 'CAUTION / TRAP',
-      color: 'text-[#ff9d5c] border-[#ff9d5c]/40 bg-[#ff9d5c]/10',
-      icon: <MoeSharkIcon size={28} framed={false} />,
-    },
-    {
-      label: 'Krill Shield Active',
-      desc: 'Auto-filters shallow pools & caps max slippage bps',
-      badge: 'PROTECTED',
-      color: 'text-[#479ffa] border-[#479ffa]/40 bg-[#479ffa]/10',
-      icon: <MoeTurtleIcon size={28} framed={false} />,
-    },
-  ];
-
   return (
-    <div className="relative w-full h-full px-[110px] pt-[110px] pb-[96px] flex flex-col justify-between">
+    <div className="relative w-full h-full px-[104px] pt-[122px] pb-[106px] flex flex-col justify-between">
       {/* Header */}
-      <div className="flex items-end justify-between gap-8">
-        <div>
-          <div
-            style={{ '--d': 0.04, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
-            className="pitch-stagger text-[16px] font-semibold uppercase tracking-[0.14em] text-[#ff9d5c] mb-2.5"
-          >
-            03 // HOW TO USE KRILLBILL
-          </div>
-          <h2
-            style={{ '--d': 0.1 } as React.CSSProperties}
-            className="pitch-stagger text-[58px] font-bold leading-[1.02] tracking-[-0.04em] text-white"
-          >
-            From wallet address to{' '}
-            <span className="text-[#ff9d5c]">safe execution in 4 steps.</span>
-          </h2>
-        </div>
-
-        <div
-          style={{ '--d': 0.16, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
-          className="pitch-stagger px-4 py-2 border border-[#4ebe96]/40 bg-[#081510] text-[13px] font-semibold uppercase tracking-[0.1em] text-[#4ebe96] inline-flex items-center gap-2 shrink-0"
+      <div className="text-center max-w-[1100px] mx-auto">
+        <span className="pitch-stagger inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ff6a2b]/12 border border-[#ff9d5c]/30 text-[13px] font-medium text-[#ff9d5c] mb-4">
+          How to use it
+        </span>
+        <h2
+          style={{ '--d': 0.08 } as React.CSSProperties}
+          className="pitch-stagger text-[60px] font-medium leading-[1.05] tracking-[-0.045em] text-white"
         >
-          <Wallet className="w-4 h-4" />
-          NO WALLET CONNECTION NEEDED TO AUDIT
-        </div>
+          Check any Solana whale{' '}
+          <span className="text-[#ff9d5c]">in four steps.</span>
+        </h2>
+        <p
+          style={{ '--d': 0.14 } as React.CSSProperties}
+          className="pitch-stagger mt-3.5 text-[21px] text-[#a6a09a]"
+        >
+          No signup and no wallet connection needed to run a check.
+        </p>
       </div>
 
-      {/* 4-Step Horizontal Flow Grid */}
-      <div className="grid grid-cols-4 gap-6">
+      {/* 4 Rounded Step Cards */}
+      <div className="grid grid-cols-4 gap-6 mt-6">
         {steps.map((s, idx) => {
           const Icon = s.icon;
           return (
             <div
               key={s.num}
-              style={{ '--d': 0.18 + idx * 0.07 } as React.CSSProperties}
-              className="pitch-stagger relative border border-white/[0.14] bg-[#0b0b0b] p-7 flex flex-col justify-between min-h-[340px]"
+              style={{ '--d': 0.18 + idx * 0.08 } as React.CSSProperties}
+              className="pitch-stagger relative rounded-[22px] bg-[#131313] border border-white/[0.08] p-7 shadow-[0_20px_48px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,245,230,0.06)] flex flex-col justify-between min-h-[380px]"
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <span
-                    style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                    className="px-2.5 py-1 border border-[#ff6a2b]/45 bg-[#1a0f0a] text-[13px] font-bold text-[#ff9d5c]"
-                  >
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#ff9d5c] to-[#ff6a2b] text-[#161210] text-[18px] font-bold flex items-center justify-center shadow-[0_8px_20px_rgba(255,106,43,0.3)]">
                     {s.num}
-                  </span>
-                  <div className="w-10 h-10 border border-white/[0.12] bg-[#131313] flex items-center justify-center text-white">
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-[#0b0b0b] border border-white/[0.08] flex items-center justify-center text-[#cccccc]">
                     <Icon className="w-5 h-5" />
                   </div>
                 </div>
-                <h3 className="text-[25px] font-bold tracking-[-0.025em] text-white leading-tight">
+
+                <h3 className="text-[25px] font-semibold tracking-[-0.025em] text-white leading-snug">
                   {s.title}
                 </h3>
-                <p className="mt-3 text-[17px] text-[#a6a09a] leading-[1.45]">
+                <p className="mt-3 text-[17px] leading-[1.5] text-[#a6a09a]">
                   {s.body}
                 </p>
               </div>
 
-              <div className="pt-4 mt-5 border-t border-white/[0.08] flex items-center justify-between">
-                <span
-                  style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                  className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#cccccc]"
-                >
-                  {s.pill}
+              <div className="pt-5 mt-6 border-t border-dashed border-[#2a2523] flex items-center justify-between">
+                <span className="text-[13px] font-medium text-[#ffd9a8]">
+                  {s.tab}
                 </span>
-                <Check className="w-4 h-4 text-[#4ebe96]" />
+                <span className="w-6 h-6 rounded-full bg-[#34d399]/15 text-[#34d399] inline-flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5" />
+                </span>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Bottom: 3 Trader Archetypes / Quick Reference Strip */}
+      {/* Bottom Reassurance Strip */}
       <div
-        style={{ '--d': 0.44 } as React.CSSProperties}
-        className="pitch-stagger grid grid-cols-3 divide-x divide-white/[0.11] border border-white/[0.12] bg-[#0b0b0b]"
+        style={{ '--d': 0.48 } as React.CSSProperties}
+        className="pitch-stagger rounded-[20px] bg-[#131313] border border-[#ffd9a8]/15 px-8 py-5 flex items-center justify-between gap-6"
       >
-        {archetypes.map((a) => (
-          <div key={a.label} className="px-6 py-5 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4 min-w-0">
-              <div className="w-11 h-11 border border-white/[0.12] bg-[#131313] flex items-center justify-center shrink-0">
-                {a.icon}
-              </div>
-              <div className="min-w-0">
-                <div className="text-[19px] font-bold text-white leading-tight">
-                  {a.label}
-                </div>
-                <div className="text-[14px] text-[#868f97] mt-0.5 truncate">
-                  {a.desc}
-                </div>
-              </div>
-            </div>
-            <span
-              style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-              className={`shrink-0 px-2.5 py-1 border text-[11px] font-semibold uppercase tracking-[0.08em] ${a.color}`}
-            >
-              {a.badge}
-            </span>
+        <div className="flex items-center gap-4">
+          <div className="w-11 h-11 rounded-full bg-[#34d399]/15 border border-[#34d399]/30 flex items-center justify-center text-[#34d399]">
+            <Wallet className="w-5 h-5" />
           </div>
-        ))}
+          <div>
+            <div className="text-[18px] font-semibold text-white">
+              Try it now
+            </div>
+            <div className="text-[15px] text-[#a6a09a]">
+              Load a sample wallet in one click, or connect Phantom or Solflare inside Jupiter Guard when you are ready to swap.
+            </div>
+          </div>
+        </div>
+        <Link
+          href="/app?demo=1"
+          data-no-slide-nav
+          className="shrink-0 px-6 py-3 rounded-full bg-[#fffaf2] text-[#161210] hover:bg-white text-[15px] font-semibold inline-flex items-center gap-2 transition-colors"
+        >
+          <span>Try sample wallet</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
     </div>
   );
 });
 
 /* ============================================================================
-   SLIDE 5 · ARCHITECTURE & LIVE DATA (3-Zone Orthogonal PCB Schematic)
+   SLIDE 5 · HOW THE DATA FLOWS (KrillBill Curved Signal Beam Pipeline)
    ============================================================================ */
-const SlideArchitecture = React.memo(function SlideArchitecture({
+const SlidePipeline = React.memo(function SlidePipeline({
   topWhale,
   reducedMotion,
 }: {
   topWhale: WhaleCandidate | null;
   reducedMotion: boolean;
 }) {
-  const leftNodes = [
-    {
-      name: 'CoinGecko Trending & Top Traders',
-      sub: '/trending_pools · /top_traders',
-      icon: Compass,
-      top: 14,
-      pinY: 60,
-      coreY: 176,
-      midX: 530,
-    },
-    {
-      name: 'CoinGecko Wallet Trades & Balances',
-      sub: '/wallets/{w}/trades · /balances',
-      icon: Database,
-      top: 134,
-      pinY: 180,
-      coreY: 218,
-      midX: 460,
-    },
-    {
-      name: 'CoinGecko OHLCV & Multi-Pools',
-      sub: '1m candles · batch pool reserves',
-      icon: Activity,
-      top: 254,
-      pinY: 300,
-      coreY: 262,
-      midX: 460,
-    },
-    {
-      name: 'Jupiter Swap v1 Quote API',
-      sub: 'Live outAmount · priceImpactPct',
-      icon: Zap,
-      top: 374,
-      pinY: 420,
-      coreY: 304,
-      midX: 530,
-    },
+  const sources = [
+    { label: 'Trending & top traders', sub: 'CoinGecko Pro' },
+    { label: 'Wallet trades & balances', sub: 'CoinGecko Pro' },
+    { label: '1m OHLCV candles', sub: 'Price moves' },
+    { label: 'Batch pool reserves', sub: 'Pool sizes' },
+    { label: 'Jupiter Swap v1', sub: 'Live quotes' },
   ];
 
-  const rightNodes = [
-    { route: 'Copyability Score', desc: '0–100 verdict & breakdown', top: 10, pinY: 48, coreY: 160, midX: 1150 },
-    { route: 'Decay Curve', desc: 'Whale vs. Krill 2s–60s', top: 106, pinY: 144, coreY: 200, midX: 1190 },
-    { route: 'Trade Forensics', desc: 'Per-trade drift & slippage', top: 202, pinY: 240, coreY: 240, midX: 1165 },
-    { route: 'AI Whale Autopsy', desc: 'Archetype memo + Q&A', top: 298, pinY: 336, coreY: 280, midX: 1190 },
-    { route: 'Krill Shield', desc: 'Live Jupiter swap guard', top: 394, pinY: 432, coreY: 320, midX: 1150 },
+  const outputs = [
+    { label: 'Copyability Score', sub: '0 to 100 rating' },
+    { label: 'Delay decay curve', sub: '2s to 60s replay' },
+    { label: 'AI Whale Autopsy', sub: 'Reads audit JSON' },
+    { label: 'Krill Shield rules', sub: 'Live swap guard' },
   ];
 
   return (
-    <div className="relative w-full h-full px-[120px] pt-[106px] pb-[92px] flex flex-col justify-between">
+    <div className="relative w-full h-full px-[104px] pt-[120px] pb-[102px] flex flex-col justify-between">
       {/* Header */}
-      <div className="flex items-end justify-between gap-6">
+      <div className="flex items-end justify-between gap-8">
         <div>
-          <div
-            style={{ '--d': 0.04, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
-            className="pitch-stagger text-[16px] font-semibold uppercase tracking-[0.14em] text-[#ff9d5c] mb-2.5"
-          >
-            04 // REAL NUMBERS ONLY
-          </div>
+          <span className="pitch-stagger inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ff6a2b]/12 border border-[#ff9d5c]/30 text-[13px] font-medium text-[#ff9d5c] mb-4">
+            The data
+          </span>
           <h2
-            style={{ '--d': 0.1 } as React.CSSProperties}
-            className="pitch-stagger text-[56px] font-bold leading-[1.02] tracking-[-0.04em] text-white"
+            style={{ '--d': 0.08 } as React.CSSProperties}
+            className="pitch-stagger text-[54px] font-medium leading-[1.04] tracking-[-0.045em] text-white"
           >
-            Deterministic math in.{' '}
-            <span className="text-[#ff9d5c]">Verified guardrails out.</span>
+            Same data, same answer.{' '}
+            <span className="text-[#a6a09a]">Every number is live.</span>
           </h2>
         </div>
 
-        {/* Live CoinGecko Whale Pill (hydrated from /api/discover when available) */}
         {topWhale && (
           <div
-            style={{ '--d': 0.16, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
-            className="pitch-stagger px-4 py-2.5 border border-white/[0.14] bg-[#0b0b0b] flex items-center gap-4 text-[13px] tabular-nums shrink-0"
+            style={{ '--d': 0.14, fontFamily: 'var(--font-jetbrains-mono)' } as React.CSSProperties}
+            className="pitch-stagger px-5 py-3 rounded-full bg-[#131313] border border-[#34d399]/30 flex items-center gap-3.5 text-[13.5px] tabular-nums shrink-0"
           >
-            <span className="inline-flex items-center gap-2 text-[#4ebe96] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#4ebe96]" />
-              LIVE WHALE
-            </span>
+            <span className="w-2 h-2 rounded-full bg-[#34d399]" />
+            <span className="text-[#a6a09a]">Live CoinGecko whale:</span>
             <span className="text-white font-semibold">
               {formatShortAddr(topWhale.address)}
             </span>
-            <span className="text-[#868f97]">${topWhale.tokenSymbol}</span>
-            <span className="text-[#4ebe96] font-bold">
-              {formatCompactUsd(topWhale.realizedPnlUsd)} PnL
+            <span className="text-[#34d399] font-semibold">
+              {formatCompactUsd(topWhale.realizedPnlUsd)}
             </span>
           </div>
         )}
       </div>
 
-      {/* Exact-Coordinate 1680x480 3-Zone Orthogonal PCB Schematic */}
-      <div className="relative w-[1680px] h-[480px] mx-auto">
+      {/* KrillBill Signature Top-to-Bottom Curved Bezier Signal Diagram */}
+      <div className="relative flex flex-col items-center my-auto">
+        {/* 5 Top Source Pills */}
+        <div className="grid grid-cols-5 gap-4 w-full">
+          {sources.map((src, i) => (
+            <div
+              key={src.label}
+              style={{ '--d': 0.14 + i * 0.04 } as React.CSSProperties}
+              className="pitch-stagger rounded-[16px] bg-[#131313] border border-white/[0.08] px-4 py-4 text-center shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
+            >
+              <div className="inline-flex items-center gap-2 text-[15px] font-semibold text-white">
+                <span className="w-2 h-2 rounded-full bg-[#ff9d5c]" />
+                <span>{src.label}</span>
+              </div>
+              <div className="text-[13px] text-[#868f97] mt-1">{src.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* 5 Converging Smooth Bezier Beams */}
         <svg
-          viewBox="0 0 1680 480"
-          className="pointer-events-none absolute inset-0 w-full h-full z-10"
+          viewBox="0 0 1600 130"
+          className="w-full h-[126px] pointer-events-none"
+          preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {leftNodes.map((n, i) => {
-            const d = `M 380 ${n.pinY} L ${n.midX} ${n.pinY} L ${n.midX} ${n.coreY} L 650 ${n.coreY}`;
-            return (
-              <g key={n.name}>
+          {[
+            'M 160 0 C 160 76, 720 52, 720 130',
+            'M 480 0 C 480 74, 760 56, 760 130',
+            'M 800 0 L 800 130',
+            'M 1120 0 C 1120 74, 840 56, 840 130',
+            'M 1440 0 C 1440 76, 880 52, 880 130',
+          ].map((d, idx) => (
+            <g key={d}>
+              <path
+                d={d}
+                fill="none"
+                stroke="rgba(255, 217, 168, 0.16)"
+                strokeWidth="2"
+              />
+              {!reducedMotion && (
                 <path
                   d={d}
                   fill="none"
-                  stroke="rgba(255,255,255,0.18)"
-                  strokeWidth="3"
-                  strokeDasharray="3 9"
-                  strokeLinecap="square"
+                  stroke="#ff9d5c"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  style={{ animationDelay: `${idx * 0.35}s` }}
+                  className="kb-pitch-beam-flow"
                 />
-                <path
-                  d={d}
-                  fill="none"
-                  stroke="#ff6a2b"
-                  strokeWidth="3"
-                  strokeDasharray="3 9 3 9 3 9 3 168"
-                  strokeLinecap="square"
-                  style={{ animationDelay: `${i * 0.22}s` }}
-                  className={reducedMotion ? '' : 'pitch-led-flow'}
-                />
-                <rect x={376} y={n.pinY - 4} width="8" height="8" fill="#ff6a2b" />
-                <rect x={646} y={n.coreY - 4} width="8" height="8" fill="#ff6a2b" />
-              </g>
-            );
-          })}
-
-          {rightNodes.map((n, i) => {
-            const d =
-              n.coreY === n.pinY
-                ? `M 1030 ${n.coreY} L 1300 ${n.pinY}`
-                : `M 1030 ${n.coreY} L ${n.midX} ${n.coreY} L ${n.midX} ${n.pinY} L 1300 ${n.pinY}`;
-            return (
-              <g key={n.route}>
-                <path
-                  d={d}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.18)"
-                  strokeWidth="3"
-                  strokeDasharray="3 9"
-                  strokeLinecap="square"
-                />
-                <path
-                  d={d}
-                  fill="none"
-                  stroke="#4ebe96"
-                  strokeWidth="3"
-                  strokeDasharray="3 9 3 9 3 9 3 168"
-                  strokeLinecap="square"
-                  style={{ animationDelay: `${0.4 + i * 0.18}s` }}
-                  className={reducedMotion ? '' : 'pitch-led-flow'}
-                />
-                <rect x={1026} y={n.coreY - 4} width="8" height="8" fill="#4ebe96" />
-                <rect x={1296} y={n.pinY - 4} width="8" height="8" fill="#4ebe96" />
-              </g>
-            );
-          })}
+              )}
+            </g>
+          ))}
         </svg>
 
-        {/* Left Column: 4 Live Upstream APIs */}
-        {leftNodes.map((node, i) => {
-          const Icon = node.icon;
-          return (
-            <div
-              key={node.name}
-              style={{
-                left: 0,
-                top: node.top,
-                width: 380,
-                height: 92,
-                '--d': 0.16 + i * 0.05,
-              } as React.CSSProperties}
-              className="pitch-stagger absolute z-20 border border-white/[0.14] bg-[#0b0b0b] px-5 flex items-center gap-4"
-            >
-              <div className="w-10 h-10 border border-white/[0.12] bg-[#131313] flex items-center justify-center text-[#ff9d5c] shrink-0">
-                <Icon className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[17px] font-bold text-white leading-tight truncate">
-                  {node.name}
-                </div>
-                <div
-                  style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-                  className="text-[13px] text-[#868f97] mt-1 truncate"
-                >
-                  {node.sub}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Center Core */}
+        {/* Central KrillBill Core Pill Card */}
         <div
-          style={{ left: 650, top: 120, width: 380, height: 240, '--d': 0.24 } as React.CSSProperties}
-          className="pitch-stagger-scale absolute z-20 border border-[#ff6a2b]/65 bg-[#140d09] p-6 shadow-[0_0_56px_-12px_rgba(255,106,43,0.3)] flex flex-col items-center justify-center text-center"
+          style={{ '--d': 0.24 } as React.CSSProperties}
+          className="pitch-stagger-scale rounded-[22px] bg-gradient-to-b from-[#1f130d] to-[#120b08] border border-[#ff9d5c]/45 px-10 py-5 shadow-[0_24px_64px_rgba(255,106,43,0.18),inset_0_1px_0_rgba(255,245,230,0.16)] flex items-center gap-5"
         >
-          <CornerBrackets size={10} colorClass="border-[#ff6a2b]" />
-          <span
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="absolute -top-3.5 left-4 px-2.5 py-0.5 border border-white/[0.18] bg-[#0b0b0b] text-[11px] font-semibold uppercase tracking-[0.1em] text-white"
-          >
-            SERVER-SIDE ONLY
-          </span>
-          <span
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="absolute -top-3.5 right-4 px-2.5 py-0.5 border border-[#4ebe96]/40 bg-[#081510] text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4ebe96] inline-flex items-center gap-1.5"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4ebe96]" />
-            CACHED
-          </span>
-
-          <KrillLogo size={64} />
-          <div className="text-[28px] font-bold tracking-[-0.03em] text-white mt-3 leading-none">
-            KrillBill Core
-          </div>
-          <div
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="mt-2 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#ff9d5c]"
-          >
-            Replay · Score · Guard
+          <KrillLogo size={48} />
+          <div>
+            <div className="text-[24px] font-semibold tracking-[-0.03em] text-white leading-tight">
+              KrillBill Core
+            </div>
+            <div className="text-[14px] text-[#ffd9a8]/85 mt-1">
+              Runs on the server with short-lived caching. API keys stay off the browser.
+            </div>
           </div>
         </div>
 
-        {/* Right Column: 5 Deterministic Outputs */}
-        {rightNodes.map((node, i) => (
-          <div
-            key={node.route}
-            style={{
-              left: 1300,
-              top: node.top,
-              width: 380,
-              height: 76,
-              '--d': 0.3 + i * 0.05,
-            } as React.CSSProperties}
-            className="pitch-stagger absolute z-20 border border-white/[0.14] bg-[#0b0b0b] px-5 flex items-center justify-between gap-4"
-          >
-            <span className="text-[18px] font-bold text-[#4ebe96]">
-              {node.route}
-            </span>
-            <span className="text-[14px] text-[#a6a09a] text-right">{node.desc}</span>
-          </div>
-        ))}
-      </div>
+        {/* 4 Branching Smooth Bezier Beams */}
+        <svg
+          viewBox="0 0 1600 130"
+          className="w-full h-[126px] pointer-events-none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {[
+            'M 730 0 C 730 72, 200 62, 200 130',
+            'M 775 0 C 775 72, 600 62, 600 130',
+            'M 825 0 C 825 72, 1000 62, 1000 130',
+            'M 870 0 C 870 72, 1400 62, 1400 130',
+          ].map((d, idx) => (
+            <g key={d}>
+              <path
+                d={d}
+                fill="none"
+                stroke="rgba(52, 211, 153, 0.16)"
+                strokeWidth="2"
+              />
+              {!reducedMotion && (
+                <path
+                  d={d}
+                  fill="none"
+                  stroke="#34d399"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  style={{ animationDelay: `${0.4 + idx * 0.35}s` }}
+                  className="kb-pitch-beam-flow"
+                />
+              )}
+            </g>
+          ))}
+        </svg>
 
-      {/* Bottom 3-Column Spec Strip */}
-      <div
-        style={{ '--d': 0.45 } as React.CSSProperties}
-        className="pitch-stagger grid grid-cols-3 divide-x divide-white/[0.11] border border-white/[0.11] bg-[#0b0b0b]"
-      >
-        {[
-          {
-            idx: '01',
-            title: 'Zero fabricated numbers',
-            desc: 'All PnL, latency drift, and slippage are computed deterministically from CoinGecko Pro + Jupiter.',
-          },
-          {
-            idx: '02',
-            title: 'AI grounded on JSON',
-            desc: 'DeepSeek / OpenRouter only explains verified metrics and generates structured Krill Shield rules.',
-          },
-          {
-            idx: '03',
-            title: 'Rate-limit & key safe',
-            desc: 'All API calls run server-side with TTL caching and multi-pool batching; keys never touch the browser.',
-          },
-        ].map((item) => (
-          <div key={item.idx} className="px-6 py-5 flex items-start gap-4">
-            <span
-              style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-              className="text-[20px] font-bold text-[#ff9d5c] tabular-nums"
+        {/* 4 Output Pills */}
+        <div className="grid grid-cols-4 gap-5 w-full">
+          {outputs.map((out, i) => (
+            <div
+              key={out.label}
+              style={{ '--d': 0.32 + i * 0.05 } as React.CSSProperties}
+              className="pitch-stagger rounded-[16px] bg-[#131313] border border-[#34d399]/22 px-5 py-4 text-center shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
             >
-              {item.idx}
-            </span>
-            <div>
-              <div className="text-[18px] font-bold text-white">{item.title}</div>
-              <div className="text-[15px] text-[#a6a09a] mt-1 leading-[1.38]">{item.desc}</div>
+              <div className="inline-flex items-center gap-2 text-[16px] font-semibold text-white">
+                <span className="w-2 h-2 rounded-full bg-[#34d399]" />
+                <span>{out.label}</span>
+              </div>
+              <div className="text-[13.5px] text-[#a6a09a] mt-1">{out.sub}</div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
 });
 
 /* ============================================================================
-   SLIDE 6 · CLOSING CTA
+   SLIDE 6 · CLOSING CTA (KrillBill Ember Flare Horizon Finale)
    ============================================================================ */
 const SlideClosing = React.memo(function SlideClosing() {
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center px-[120px]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[130px] left-1/2 -translate-x-1/2 w-[780px] h-[380px] bg-[radial-gradient(ellipse_at_center,rgba(255,106,43,0.16)_0%,transparent_70%)]"
-      />
-
-      {/* Calibrated KrillLogo Reticle */}
+    <div className="relative w-full h-full flex flex-col items-center justify-center px-[120px] text-center">
+      {/* Floating KrillLogo */}
       <div
         style={{ '--d': 0.05 } as React.CSSProperties}
-        className="pitch-stagger-scale relative w-[196px] h-[196px] border border-white/[0.14] bg-[#0b0b0b] flex items-center justify-center mb-8"
+        className="pitch-stagger-scale mb-8 p-4 rounded-[28px] bg-[#120d0b]/78 border border-[#ffd9a8]/25 shadow-[0_24px_64px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,245,230,0.18)] backdrop-blur-md"
       >
-        <CornerBrackets size={14} colorClass="border-[#ff6a2b]" />
-        <KrillLogo size={120} />
+        <KrillLogo size={88} />
       </div>
 
       {/* Headline */}
       <h2
         style={{ '--d': 0.14 } as React.CSSProperties}
-        className="pitch-stagger text-[72px] font-bold leading-[1.02] tracking-[-0.045em] text-center text-white"
+        className="pitch-stagger max-w-[1160px] text-[76px] font-medium leading-[1.03] tracking-[-0.045em] text-[#f8f8f5]"
       >
-        Check the wallet
-        <br />
-        <span className="text-[#ff9d5c]">before you copy the trade.</span>
+        Check the wallet{' '}
+        <span className="text-[#f8f8f5]/76">before you copy the trade.</span>
       </h2>
 
       <p
         style={{ '--d': 0.22 } as React.CSSProperties}
-        className="pitch-stagger mt-5 text-[22px] text-[#a6a09a] text-center max-w-[820px]"
+        className="pitch-stagger mt-5 text-[23px] text-[#f8f8f5]/82 max-w-[760px]"
       >
-        Read-only Solana whale forensics — paste any address or test a live trending whale in one click.
+        Built for the Superteam Earn CoinGecko API Hackathon on Solana (Long
+        Tail track).
       </p>
 
-      {/* Bottom Action Bar */}
+      {/* Primary Pill CTAs (KrillBill exact button grammar) */}
       <div
-        style={{ '--d': 0.3 } as React.CSSProperties}
-        className="pitch-stagger mt-10 w-full max-w-[1220px] border border-white/[0.14] bg-[#0b0b0b] p-7 flex items-center justify-between gap-8"
+        data-no-slide-nav
+        style={{ '--d': 0.28 } as React.CSSProperties}
+        className="pitch-stagger mt-10 flex items-center gap-4"
       >
-        <div>
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#4ebe96]" />
-            <span className="text-[23px] font-bold text-white">
-              KrillBill · Copy-Trade Reality Check for Solana
-            </span>
-          </div>
-          <p className="mt-1.5 text-[17px] text-[#a6a09a]">
-            Built for Superteam Earn — Long Tail: Trading &amp; Financial Markets with CoinGecko Data
-          </p>
-          <div
-            style={{ fontFamily: 'var(--font-jetbrains-mono)' }}
-            className="mt-3.5 flex flex-wrap items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em]"
-          >
-            <span className="px-2.5 py-1 border border-white/[0.1] bg-[#131313] text-white">
-              CoinGecko Pro API
-            </span>
-            <span className="px-2.5 py-1 border border-white/[0.1] bg-[#131313] text-white">
-              Jupiter Swap v1
-            </span>
-            <span className="px-2.5 py-1 border border-white/[0.1] bg-[#131313] text-white">
-              Solana Wallet Adapter
-            </span>
-            <span className="px-2.5 py-1 border border-white/[0.1] bg-[#131313] text-white">
-              AI Whale Autopsy
-            </span>
-          </div>
-        </div>
+        <Link
+          href="/app"
+          className="px-9 py-4 rounded-full bg-[#fffaf2] text-[#161210] hover:bg-white text-[17px] font-semibold inline-flex items-center gap-2.5 shadow-[0_14px_36px_rgba(0,0,0,0.45)] transition-all"
+        >
+          <span>Open app</span>
+          <ArrowRight className="w-5 h-5" />
+        </Link>
+        <Link
+          href="/app?demo=1"
+          className="px-8 py-4 rounded-full bg-[#120d0b]/82 border border-[#ffd9a8]/30 text-[#f8f8f5] hover:border-[#ffd9a8]/70 hover:bg-[#1a110d]/92 text-[17px] font-medium inline-flex items-center gap-2 backdrop-blur-md transition-all"
+        >
+          <span>Try a sample wallet</span>
+        </Link>
+        <Link
+          href="/"
+          className="px-7 py-4 rounded-full bg-[#120d0b]/60 border border-white/[0.15] text-[#cccccc] hover:text-white hover:border-white/[0.35] text-[16px] font-medium inline-flex items-center gap-2 backdrop-blur-md transition-all"
+        >
+          <Home className="w-4 h-4 text-[#ff9d5c]" />
+          <span>Back to home</span>
+        </Link>
+      </div>
 
-        <div data-no-slide-nav className="flex items-center gap-3.5 shrink-0">
-          <Link
-            href="/app"
-            className="px-7 py-4 bg-[#fffaf2] text-[#161210] hover:bg-white text-[16px] font-semibold inline-flex items-center gap-2.5 transition-colors"
+      {/* Stack Pills */}
+      <div
+        style={{ '--d': 0.36 } as React.CSSProperties}
+        className="pitch-stagger mt-11 flex flex-wrap items-center justify-center gap-3"
+      >
+        {[
+          'CoinGecko Pro API',
+          'Jupiter Swap v1',
+          'Solana Wallet Adapter',
+          'AI Whale Autopsy',
+          'Read-only, no wallet needed',
+        ].map((item) => (
+          <span
+            key={item}
+            className="px-4 py-2 rounded-full bg-[#120d0b]/75 border border-white/[0.12] text-[13.5px] font-medium text-[#f8f8f5]/85 backdrop-blur-md"
           >
-            <span>Open App</span>
-            <ArrowRight className="w-5 h-5" />
-          </Link>
-          <Link
-            href="/app?demo=1"
-            className="px-6 py-4 border border-[#ff6a2b]/55 bg-[#1a0f0a] text-[#ff9d5c] hover:bg-[#27150d] text-[16px] font-semibold inline-flex items-center gap-2 transition-colors"
-          >
-            <Table2 className="w-5 h-5" />
-            <span>Try Sample Wallet</span>
-          </Link>
-          <Link
-            href="/"
-            className="px-5 py-4 border border-white/[0.16] bg-[#131313] text-[#cccccc] hover:text-white hover:border-white/[0.35] text-[16px] font-semibold inline-flex items-center gap-2 transition-colors"
-          >
-            <ExternalLink className="w-4 h-4 text-[#ff9d5c]" />
-            <span>Home</span>
-          </Link>
-        </div>
+            {item}
+          </span>
+        ))}
       </div>
     </div>
   );

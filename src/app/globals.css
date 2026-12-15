@@ -261,19 +261,33 @@ input[type="range"].fey-slider::-moz-range-thumb {
 }
 
 /* ============================================================================
-   Pitch Deck (/pitch) — Stage grid, staggered entrances & LED traces
+   Pitch Deck (/pitch) — KrillBill Ember Horizon, Halftone & Curved Signal Beams
    ============================================================================ */
-.pitch-dot-grid {
-  background-image: radial-gradient(rgba(255, 217, 168, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: radial-gradient(ellipse 84% 80% at 50% 50%, #000 38%, transparent 100%);
-  mask-image: radial-gradient(ellipse 84% 80% at 50% 50%, #000 38%, transparent 100%);
+.kb-pitch-flare {
+  background:
+    radial-gradient(64% 52% at 50% 92%, rgba(255, 245, 230, 0.88) 0%, rgba(255, 217, 168, 0.7) 18%, rgba(255, 157, 92, 0.54) 38%, rgba(255, 106, 43, 0.36) 58%, rgba(107, 37, 22, 0.2) 76%, transparent 100%),
+    radial-gradient(92% 65% at 50% 100%, rgba(244, 63, 46, 0.45) 0%, rgba(58, 21, 7, 0.38) 55%, transparent 100%),
+    linear-gradient(180deg, #0b0706 0%, #1d0d07 44%, #311206 82%, #050403 100%);
+}
+
+.kb-pitch-halftone {
+  background-image: radial-gradient(rgba(255, 245, 230, 0.26) 1.35px, transparent 1.35px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 74% 66% at 50% 84%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 74% 66% at 50% 84%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+}
+
+.kb-pitch-ambient {
+  background:
+    radial-gradient(55% 42% at 50% 0%, rgba(255, 106, 43, 0.1) 0%, transparent 72%),
+    radial-gradient(40% 35% at 88% 100%, rgba(255, 157, 92, 0.06) 0%, transparent 75%),
+    #070606;
 }
 
 @keyframes pitch-enter-up {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -281,19 +295,10 @@ input[type="range"].fey-slider::-moz-range-thumb {
   }
 }
 
-@keyframes pitch-enter-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes pitch-enter-scale {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
@@ -301,34 +306,16 @@ input[type="range"].fey-slider::-moz-range-thumb {
   }
 }
 
-@keyframes pitch-led-march {
+@keyframes kb-beam-travel {
   from {
-    stroke-dashoffset: 204;
+    stroke-dashoffset: 320;
   }
   to {
     stroke-dashoffset: 0;
   }
 }
 
-@keyframes pitch-cursor-blink {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
-}
-
-.pitch-cursor {
-  display: inline-block;
-  width: 9px;
-  height: 20px;
-  background-color: #ff6a2b;
-  animation: pitch-cursor-blink 1s steps(1, end) infinite;
-}
-
 .pitch-stagger,
-.pitch-stagger-fade,
 .pitch-stagger-scale {
   opacity: 1;
 }
@@ -336,38 +323,31 @@ input[type="range"].fey-slider::-moz-range-thumb {
 @media (prefers-reduced-motion: no-preference) {
   .pitch-stagger {
     opacity: 0;
-    animation: pitch-enter-up 560ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
-    animation-delay: calc(var(--d, 0) * 1s);
-  }
-
-  .pitch-stagger-fade {
-    opacity: 0;
-    animation: pitch-enter-fade 480ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+    animation: pitch-enter-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--d, 0) * 1s);
   }
 
   .pitch-stagger-scale {
     opacity: 0;
-    animation: pitch-enter-scale 580ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+    animation: pitch-enter-scale 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--d, 0) * 1s);
   }
 
-  .pitch-led-flow {
-    animation: pitch-led-march 1.9s steps(17, end) infinite;
+  .kb-pitch-beam-flow {
+    stroke-dasharray: 28 292;
+    animation: kb-beam-travel 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pitch-stagger,
-  .pitch-stagger-fade,
   .pitch-stagger-scale {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
 
-  .pitch-led-flow,
-  .pitch-cursor {
+  .kb-pitch-beam-flow {
     animation: none !important;
   }
 }
