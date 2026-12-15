@@ -14,12 +14,16 @@ import {
   Menu,
   Pause,
   Play,
-  ShieldCheck,
   Sparkles,
   Waves,
   X,
 } from 'lucide-react';
 import { KrillLogo } from '@/components/KrillLogo';
+import {
+  MoeSharkIcon,
+  MoeTurtleIcon,
+  MoeWhaleIcon,
+} from '@/components/OceanIcons';
 import type { WhaleCandidate } from '@/lib/types';
 import '@/app/landing.css';
 
@@ -546,7 +550,7 @@ export function LandingPageClient() {
                 <div
                   className={`kb-satellite kb-sat-br${activeSatellite === 3 ? ' is-active' : ''}`}
                 >
-                  <ShieldCheck className="kb-sat-icon" aria-hidden="true" />
+                  <MoeTurtleIcon size={24} framed={false} />
                   <div>
                     <div className="kb-sat-label">Krill Shield</div>
                     <div className="kb-sat-val">Executable guardrails</div>
@@ -557,11 +561,7 @@ export function LandingPageClient() {
                 <div className="kb-audit-card">
                   <div className="kb-audit-header">
                     <div className="kb-audit-header-left">
-                      <img
-                        className="kb-whale-avatar"
-                        src="/images/whale-avatar-hero.jpg"
-                        alt="Stylised amber whale avatar"
-                      />
+                      <MoeWhaleIcon size={40} framed />
                       <div>
                         <div className="kb-audit-title">Wallet Audit</div>
                         <div className="kb-audit-subtitle">
@@ -828,11 +828,7 @@ export function LandingPageClient() {
 
                 <div className="kb-verdict-row">
                   <div className="kb-verdict-left">
-                    <img
-                      className="kb-verdict-avatar"
-                      src="/images/whale-avatar-verdict.jpg"
-                      alt="Whale Autopsy predator avatar"
-                    />
+                    <MoeSharkIcon size={40} framed />
                     <div>
                       <div className="kb-verdict-label">AI Whale Autopsy</div>
                       <div className="kb-verdict-name kb-c-rose">
@@ -1160,10 +1156,7 @@ export function LandingPageClient() {
               <div className="kb-telemetry-card">
                 <div className="kb-telemetry-head">
                   <div className="kb-telemetry-head-left">
-                    <ShieldCheck
-                      className="kb-telemetry-icon"
-                      aria-hidden="true"
-                    />
+                    <MoeTurtleIcon size={22} framed={false} />
                     <span>Krill Shield</span>
                   </div>
                 </div>
@@ -1325,7 +1318,7 @@ export function LandingPageClient() {
 
             <div className="kb-feature-col">
               <div className="kb-feature-head">
-                <ShieldCheck className="kb-telemetry-icon" aria-hidden="true" />
+                <MoeTurtleIcon size={22} framed={false} />
                 <span>Executable guardrails</span>
               </div>
               <p className="kb-feature-body">
