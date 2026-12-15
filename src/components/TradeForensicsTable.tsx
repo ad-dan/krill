@@ -86,9 +86,9 @@ export function TradeForensicsTable({
                 setFilter(item.id);
                 setVisibleCount(20);
               }}
-              className={`pb-1 text-[12px] font-medium transition border-b ${
+              className={`pb-1 text-[12px] font-medium transition border-b-2 ${
                 filter === item.id
-                  ? 'border-[#479ffa] text-white'
+                  ? 'border-[#ff9457] text-[#ffb085]'
                   : 'border-transparent text-[#868f97] hover:text-[#cccccc]'
               }`}
             >

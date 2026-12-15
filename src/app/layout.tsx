@@ -12,7 +12,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Krill — Solana Copy-Trade Reality Check & Whale Forensics',
+  title: 'KrillBill — Solana Copy-Trade Reality Check & Whale Forensics',
   description:
     'Audit any Solana whale before you copy-trade. Deterministic latency decay, slippage modeling, AI Whale Autopsy, and live Jupiter execution guardrails powered by CoinGecko API.',
 };

@@ -181,17 +181,23 @@ export function WhalePicker({
                     disabled={auditLoading}
                     className={`group flex flex-col justify-between rounded-[12px] border p-4 text-left transition ${
                       isSelected
-                        ? 'border-[#479ffa] bg-[#131313]'
-                        : 'border-white/[0.08] bg-[#131313] hover:border-[#868f97]/60'
+                        ? 'border-[#ff9457]/80 bg-gradient-to-b from-[#ff9457]/[0.11] to-[#131313] shadow-[0_0_24px_rgba(255,148,87,0.18)]'
+                        : 'border-white/[0.08] bg-[#131313] hover:border-[#ff9457]/45 hover:bg-[#161616]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-[#525252] px-2.5 py-0.5 text-[11px] font-medium text-white">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                          isSelected
+                            ? 'border-[#ff9457]/60 bg-[#ff9457]/15 text-[#ffb085]'
+                            : 'border-white/15 bg-white/[0.03] text-white'
+                        }`}
+                      >
                         ${whale.tokenSymbol}
                       </span>
                       <span
                         className={`tnum text-[13px] font-semibold ${
-                          pnlPositive ? 'text-[#4ebe96]' : 'text-[#e06c75]'
+                          pnlPositive ? 'text-[#34d399]' : 'text-[#f26d7d]'
                         }`}
                       >
                         {formatSignedUsd(whale.realizedPnlUsd, true)}
@@ -208,7 +214,7 @@ export function WhalePicker({
                           {formatUsd(whale.totalVolumeUsd, true)} vol
                         </div>
                       </div>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-[#525252] transition group-hover:text-[#ffa16c]" />
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-[#525252] transition group-hover:text-[#ff9457]" />
                     </div>
                   </button>
                 );

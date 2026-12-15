@@ -11,7 +11,11 @@ import {
   ShieldOff,
   Sparkles,
 } from 'lucide-react';
-import { DafeiyuAvatar, type DafeiyuPose } from '@/components/DafeiyuAvatar';
+import {
+  MoeSharkIcon,
+  MoeTurtleIcon,
+  MoeWhaleIcon,
+} from '@/components/OceanIcons';
 import { formatUsd } from '@/lib/format';
 import type {
   AutopsyQuestionResponse,
@@ -36,33 +40,37 @@ const ARCHETYPE_META: Record<
   {
     label: string;
     badgeClass: string;
-    pose: DafeiyuPose;
+    animal: 'whale' | 'shark';
   }
 > = {
   SNIPER_SHARK: {
     label: 'Sniper Shark',
-    badgeClass: 'border-[#e06c75]/50 text-[#e06c75] bg-[#e06c75]/10',
-    pose: 'surprised',
+    badgeClass:
+      'border-[#f26d7d]/60 text-[#ff96a3] bg-[#f26d7d]/14 shadow-[0_0_14px_rgba(242,109,125,0.2)]',
+    animal: 'shark',
   },
   EXIT_LIQUIDITY_BAIT: {
     label: 'Exit Liquidity Bait',
-    badgeClass: 'border-[#e06c75]/55 text-[#e06c75] bg-[#e06c75]/12',
-    pose: 'angry',
+    badgeClass:
+      'border-[#f26d7d]/65 text-[#ff96a3] bg-[#f26d7d]/16 shadow-[0_0_14px_rgba(242,109,125,0.24)]',
+    animal: 'shark',
   },
   MOMENTUM_ORCA: {
     label: 'Momentum Orca',
-    badgeClass: 'border-[#ffa16c]/50 text-[#ffa16c] bg-[#ffa16c]/10',
-    pose: 'thinking',
+    badgeClass:
+      'border-[#ff9457]/60 text-[#ffb085] bg-[#ff9457]/14 shadow-[0_0_14px_rgba(255,148,87,0.22)]',
+    animal: 'whale',
   },
   DEEP_WATER_WHALE: {
     label: 'Deep Water Whale',
-    badgeClass: 'border-[#4ebe96]/50 text-[#4ebe96] bg-[#4ebe96]/10',
-    pose: 'happy',
+    badgeClass:
+      'border-[#34d399]/60 text-[#5ef2bd] bg-[#34d399]/14 shadow-[0_0_14px_rgba(52,211,153,0.2)]',
+    animal: 'whale',
   },
 };
 
 const QUICK_QUESTIONS = [
-  'Why did Krill PnL diverge from the whale?',
+  'Why did simulated PnL diverge from the whale?',
   'What clip size & latency limit is safest here?',
   'Are thin pools creating exit-liquidity risk?',
 ];
@@ -121,22 +129,22 @@ export function DeepSeekAutopsy({
   const archetypeCfg = autopsy ? ARCHETYPE_META[autopsy.archetype] : null;
   const isShieldApplied = Boolean(activeShield);
 
-  const headerPose: DafeiyuPose = loading
-    ? 'thinking'
-    : isShieldApplied
-      ? 'helmet'
-      : archetypeCfg?.pose ?? 'greeting';
-
   return (
-    <section className="fey-card p-6 space-y-6">
-      {/* Header with Circular Dafeiyu Avatar (Fey Insider Card idiom) */}
+    <section className="fey-card-ember p-6 space-y-6">
+      {/* Header with Minimal Eyeless Moe Icon */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <DafeiyuAvatar pose={headerPose} size={56} />
+          {isShieldApplied ? (
+            <MoeTurtleIcon size={52} />
+          ) : archetypeCfg?.animal === 'shark' ? (
+            <MoeSharkIcon size={52} />
+          ) : (
+            <MoeWhaleIcon size={52} />
+          )}
           <div>
             <div className="flex items-center gap-2">
               <p className="text-[11px] font-medium text-[#868f97]">
-                Big Fat Fish · AI Whale Autopsy
+                AI Whale Autopsy
               </p>
               <span className="rounded-full border border-[#ffa16c]/45 px-2 py-0.5 text-[10px] font-medium text-[#ffa16c]">
                 Beta
@@ -168,7 +176,7 @@ export function DeepSeekAutopsy({
             {loading ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ffa16c]" />
-                Dissecting…
+                Analyzing…
               </>
             ) : (
               <>
@@ -188,15 +196,10 @@ export function DeepSeekAutopsy({
 
       {loading && !autopsy ? (
         <div className="fey-well flex flex-col items-center justify-center gap-3 py-10 text-center">
-          <DafeiyuAvatar
-            pose="thinking"
-            size={84}
-            framed={false}
-            className="animate-pulse"
-          />
+          <MoeWhaleIcon size={64} className="animate-pulse" />
           <div className="space-y-1">
             <p className="text-[14px] font-medium text-white">
-              Big Fat Fish is dissecting this whale&apos;s fills…
+              Analyzing whale execution profile…
             </p>
             <p className="text-[12px] text-[#868f97]">
               Classifying archetype and synthesizing Krill Shield guardrails.
@@ -263,10 +266,7 @@ export function DeepSeekAutopsy({
             <div className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <DafeiyuAvatar
-                    pose={isShieldApplied ? 'helmet' : 'greeting'}
-                    size={38}
-                  />
+                  <MoeTurtleIcon size={38} />
                   <div>
                     <div className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
                       <Shield className="h-3.5 w-3.5 text-[#4ebe96]" />
@@ -274,7 +274,7 @@ export function DeepSeekAutopsy({
                     </div>
                     <div className="text-[11px] text-[#868f97]">
                       {isShieldApplied
-                        ? 'Helmet on — thin pools blocked'
+                        ? 'Active — thin pools filtered'
                         : 'Ready to enforce on sim & Jupiter'}
                     </div>
                   </div>
@@ -349,9 +349,9 @@ export function DeepSeekAutopsy({
         </div>
       ) : (
         <div className="fey-well flex flex-col items-center justify-center gap-3 py-8 text-center">
-          <DafeiyuAvatar pose="sleeping" size={76} framed={false} />
+          <MoeWhaleIcon size={58} />
           <p className="text-[13px] text-[#868f97]">
-            Click <strong className="text-white">Generate Autopsy</strong> to wake Big Fat Fish and synthesize Krill Shield guardrails.
+            Click <strong className="text-white">Generate Autopsy</strong> to classify this whale and synthesize Krill Shield guardrails.
           </p>
         </div>
       )}
@@ -383,7 +383,7 @@ export function DeepSeekAutopsy({
               <div key={idx} className="fey-well p-3.5 space-y-2 text-[13px]">
                 <div className="font-medium text-[#ffa16c]">Q: {item.q}</div>
                 <div className="flex items-start gap-2.5">
-                  <DafeiyuAvatar pose="speaking" size={30} className="mt-0.5" />
+                  <MoeWhaleIcon size={28} className="mt-0.5" />
                   <div className="leading-[1.5] text-[#cccccc] whitespace-pre-wrap">
                     {item.a}
                   </div>
@@ -406,7 +406,7 @@ export function DeepSeekAutopsy({
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask Big Fat Fish about latency decay, pool depth, or specific trade risks…"
+            placeholder="Ask about latency decay, pool depth, or specific trade risks…"
             disabled={qaLoading}
             className="fey-well h-10 flex-1 px-4 text-[13px] text-white placeholder:text-[#868f97] focus:border-[#cccccc] focus:outline-none"
           />
