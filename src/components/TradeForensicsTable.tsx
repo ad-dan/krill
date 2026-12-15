@@ -1,11 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import {
-  ExternalLink,
-  ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react';
+import { ExternalLink, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   formatBps,
   formatShortTimestamp,
@@ -47,19 +43,13 @@ export function TradeForensicsTable({
   const shownTrades = filteredTrades.slice(0, visibleCount);
 
   return (
-    <section className="fey-card p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-medium text-[#868f97]">
-            Trade-by-Trade Forensics
-          </p>
-          <h3 className="fey-heading mt-0.5 text-[18px] text-white">
-            Whale Fill vs. Krill Simulated Execution
-          </h3>
-        </div>
+    <section className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+        <h1 className="fey-heading text-[26px] text-white">
+          Trade forensics
+        </h1>
 
-        {/* Fey Pill Nav Filter Bar */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="kb-tab-group" role="tablist" aria-label="Filter trades">
           {(
             [
               { id: 'all', label: `All (${trades.length})` },
@@ -82,15 +72,14 @@ export function TradeForensicsTable({
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={filter === item.id}
+              data-active={filter === item.id}
               onClick={() => {
                 setFilter(item.id);
                 setVisibleCount(20);
               }}
-              className={`pb-1 text-[12px] font-medium transition border-b-2 ${
-                filter === item.id
-                  ? 'border-[#ff9457] text-[#ffb085]'
-                  : 'border-transparent text-[#868f97] hover:text-[#cccccc]'
-              }`}
+              className="kb-tab text-[13px]"
             >
               {item.label}
             </button>
@@ -99,23 +88,23 @@ export function TradeForensicsTable({
       </div>
 
       {shownTrades.length === 0 ? (
-        <div className="fey-well p-8 text-center text-[13px] text-[#868f97]">
+        <div className="kb-surface p-8 text-center text-[14px] text-[#8a939e]">
           No trades match the current filter.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-[10px] border border-white/[0.07] bg-[#131313]">
-          <table className="w-full min-w-[820px] border-collapse text-left text-[12px]">
+        <div className="kb-surface overflow-x-auto">
+          <table className="w-full min-w-[820px] border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-white/[0.07] bg-[#0b0b0b] text-[11px] font-medium text-[#868f97]">
-                <th className="px-3.5 py-2.5">Time</th>
-                <th className="px-3 py-2.5">Side</th>
-                <th className="px-3 py-2.5">Token / DEX</th>
-                <th className="px-3 py-2.5 text-right">Pool Liq</th>
-                <th className="px-3 py-2.5 text-right">Whale Fill</th>
-                <th className="px-3 py-2.5 text-right">Krill Sim</th>
-                <th className="px-3 py-2.5 text-right">Total Drag</th>
-                <th className="px-3 py-2.5 text-right">Trade PnL</th>
-                <th className="px-3.5 py-2.5 text-right">Shield / Tx</th>
+              <tr className="border-b border-white/[0.08] text-[12px] font-medium text-[#8a939e]">
+                <th className="px-4 py-3">Time</th>
+                <th className="px-3 py-3">Side</th>
+                <th className="px-3 py-3">Token / DEX</th>
+                <th className="px-3 py-3 text-right">Pool liquidity</th>
+                <th className="px-3 py-3 text-right">Whale fill</th>
+                <th className="px-3 py-3 text-right">Krill sim</th>
+                <th className="px-3 py-3 text-right">Total drag</th>
+                <th className="px-3 py-3 text-right">Trade PnL</th>
+                <th className="px-4 py-3 text-right">Shield / Tx</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
@@ -127,98 +116,98 @@ export function TradeForensicsTable({
                 return (
                   <tr
                     key={`${trade.txHash}-${idx}`}
-                    className={`transition hover:bg-white/[0.025] ${
+                    className={`transition-colors duration-150 hover:bg-white/[0.03] ${
                       blocked ? 'opacity-45' : ''
                     }`}
                   >
-                    <td className="tnum whitespace-nowrap px-3.5 py-2.5 text-[11px] text-[#868f97]">
+                    <td className="tnum whitespace-nowrap px-4 py-3 text-[12px] text-[#8a939e]">
                       {formatShortTimestamp(trade.timestamp)}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-medium uppercase ${
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
                           isBuy
-                            ? 'bg-[#4ebe96] text-white'
-                            : 'bg-[#e06c75]/20 text-[#e06c75]'
+                            ? 'bg-[#34d399]/15 text-[#34d399]'
+                            : 'bg-[#f26d7d]/15 text-[#f26d7d]'
                         }`}
                       >
                         {trade.kind}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3">
                       <div className="font-medium text-white">
                         ${trade.tokenSymbol}
                       </div>
-                      <div className="text-[11px] text-[#868f97]">
-                        {trade.poolDex || 'Solana DEX'} ·{' '}
+                      <div className="text-[12px] text-[#8a939e]">
+                        {trade.poolDex || 'Solana DEX'},{' '}
                         <span className="tnum">
                           {formatUsd(trade.whaleVolumeUsd, true)}
                         </span>
                       </div>
                     </td>
-                    <td className="tnum whitespace-nowrap px-3 py-2.5 text-right">
+                    <td className="tnum whitespace-nowrap px-3 py-3 text-right">
                       <span
                         className={
-                          thinPool ? 'text-[#ffa16c]' : 'text-[#cccccc]'
+                          thinPool ? 'text-[#ff8547]' : 'text-[#cfd5db]'
                         }
                       >
                         {formatUsd(trade.poolLiquidityUsd, true)}
                       </span>
                     </td>
-                    <td className="tnum whitespace-nowrap px-3 py-2.5 text-right text-[#cccccc]">
+                    <td className="tnum whitespace-nowrap px-3 py-3 text-right text-[#cfd5db]">
                       {formatTokenPrice(trade.whalePriceUsd)}
                     </td>
-                    <td className="tnum whitespace-nowrap px-3 py-2.5 text-right text-white">
+                    <td className="tnum whitespace-nowrap px-3 py-3 text-right text-white">
                       {formatTokenPrice(trade.krillFillPriceUsd)}
                     </td>
-                    <td className="tnum whitespace-nowrap px-3 py-2.5 text-right">
+                    <td className="tnum whitespace-nowrap px-3 py-3 text-right">
                       <span
                         className={
                           trade.totalDragBps > 200
-                            ? 'text-[#e06c75]'
+                            ? 'text-[#f26d7d]'
                             : trade.totalDragBps > 60
-                              ? 'text-[#ffa16c]'
-                              : 'text-[#4ebe96]'
+                              ? 'text-[#ff8547]'
+                              : 'text-[#34d399]'
                         }
                       >
                         {formatBps(trade.totalDragBps)}
                       </span>
-                      <div className="text-[10px] text-[#868f97]">
+                      <div className="text-[11px] text-[#8a939e]">
                         {Math.round(trade.latencyDriftBps)}L +{' '}
                         {Math.round(trade.slippageBps)}S
                       </div>
                     </td>
-                    <td className="tnum whitespace-nowrap px-3 py-2.5 text-right">
+                    <td className="tnum whitespace-nowrap px-3 py-3 text-right">
                       {trade.whalePnlUsd === 0 && trade.krillPnlUsd === 0 ? (
-                        <span className="text-[#525252]">Open leg</span>
+                        <span className="text-[#8a939e]">Open leg</span>
                       ) : (
                         <div>
                           <div
                             className={
                               trade.krillPnlUsd >= 0
-                                ? 'text-[#4ebe96]'
-                                : 'text-[#e06c75]'
+                                ? 'text-[#34d399]'
+                                : 'text-[#f26d7d]'
                             }
                           >
                             {formatSignedUsd(trade.krillPnlUsd, true)}
                           </div>
-                          <div className="text-[10px] text-[#868f97]">
+                          <div className="text-[11px] text-[#8a939e]">
                             Whale {formatSignedUsd(trade.whalePnlUsd, true)}
                           </div>
                         </div>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-3.5 py-2.5 text-right">
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
                       <div className="inline-flex items-center justify-end gap-2">
                         {shieldActive &&
                           (blocked ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#e06c75]/45 px-2 py-0.5 text-[10px] text-[#e06c75]">
-                              <ShieldAlert className="h-3 w-3" />
+                            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#f26d7d]">
+                              <ShieldAlert className="h-3.5 w-3.5" />
                               Blocked
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#4ebe96]/45 px-2 py-0.5 text-[10px] text-[#4ebe96]">
-                              <ShieldCheck className="h-3 w-3" />
+                            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#34d399]">
+                              <ShieldCheck className="h-3.5 w-3.5" />
                               Pass
                             </span>
                           ))}
@@ -228,7 +217,7 @@ export function TradeForensicsTable({
                             href={`https://solscan.io/tx/${trade.txHash}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center text-[#868f97] hover:text-white"
+                            className="inline-flex items-center text-[#8a939e] transition-colors duration-150 hover:text-white"
                             title="Inspect transaction on Solscan"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
@@ -249,7 +238,7 @@ export function TradeForensicsTable({
           <button
             type="button"
             onClick={() => setVisibleCount((n) => n + 25)}
-            className="fey-pill-ghost px-4 py-1.5 text-[12px] font-medium"
+            className="kb-btn-ghost px-5 py-2 text-[13px] font-medium"
           >
             Show more trades ({filteredTrades.length - visibleCount} remaining)
           </button>

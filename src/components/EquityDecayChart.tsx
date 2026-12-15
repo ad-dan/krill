@@ -57,14 +57,14 @@ function EquityTooltip({
   const delta = krillVal - whaleVal;
 
   return (
-    <div className="min-w-[210px] rounded-[12px] border border-white/15 bg-[#111111]/95 p-3 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md">
-      <div className="mb-2 border-b border-white/[0.08] pb-1.5 text-[11px] font-medium text-[#868f97]">
+    <div className="min-w-[210px] rounded-[10px] border border-white/15 bg-[#121212] p-3">
+      <div className="mb-2 border-b border-white/[0.08] pb-1.5 text-[12px] font-medium text-[#8a939e]">
         {label}
       </div>
-      <div className="space-y-1.5 text-[12px]">
+      <div className="space-y-1.5 text-[13px]">
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 text-[#cccccc]">
-            <span className="h-2 w-2 rounded-full bg-[#479ffa] shadow-[0_0_8px_#479ffa]" />
+          <span className="inline-flex items-center gap-2 text-[#cfd5db]">
+            <span className="h-2 w-2 rounded-full bg-[#4da3ff]" />
             Whale PnL
           </span>
           <span className="tnum font-semibold text-white">
@@ -72,23 +72,23 @@ function EquityTooltip({
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 text-[#cccccc]">
-            <span className="h-2 w-2 rounded-full bg-[#ffa16c] shadow-[0_0_8px_#ffa16c]" />
+          <span className="inline-flex items-center gap-2 text-[#cfd5db]">
+            <span className="h-2 w-2 rounded-full bg-[#ff8547]" />
             Krill (+{latencySec}s)
           </span>
           <span
             className={`tnum font-semibold ${
-              krillVal >= 0 ? 'text-[#4ebe96]' : 'text-[#e06c75]'
+              krillVal >= 0 ? 'text-[#34d399]' : 'text-[#f26d7d]'
             }`}
           >
             {formatSignedUsd(krillVal)}
           </span>
         </div>
-        <div className="mt-2 flex items-center justify-between gap-4 border-t border-white/[0.08] pt-1.5 text-[11px]">
-          <span className="text-[#868f97]">Execution Drag</span>
+        <div className="mt-2 flex items-center justify-between gap-4 border-t border-white/[0.08] pt-1.5 text-[12px]">
+          <span className="text-[#8a939e]">Execution drag</span>
           <span
             className={`tnum font-medium ${
-              delta < 0 ? 'text-[#e06c75]' : 'text-[#4ebe96]'
+              delta < 0 ? 'text-[#f26d7d]' : 'text-[#34d399]'
             }`}
           >
             {formatSignedUsd(delta)}
@@ -111,30 +111,30 @@ function DecayTooltip({
   if (!pt) return null;
 
   return (
-    <div className="min-w-[215px] rounded-[12px] border border-white/15 bg-[#111111]/95 p-3 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md">
-      <div className="mb-2 flex items-center justify-between border-b border-white/[0.08] pb-1.5 text-[11px]">
+    <div className="min-w-[210px] rounded-[10px] border border-white/15 bg-[#121212] p-3">
+      <div className="mb-2 flex items-center justify-between border-b border-white/[0.08] pb-1.5 text-[12px]">
         <span className="font-medium text-white">
           {pt.latencySec === 0
-            ? 'Whale Baseline (0s)'
-            : `Copy Latency: +${pt.latencySec}s`}
+            ? 'Whale baseline (0s)'
+            : `Copy latency: +${pt.latencySec}s`}
         </span>
-        <span className="tnum text-[#868f97]">
-          ~{Math.round(pt.avgSlippageBps)} bps slip
+        <span className="tnum text-[#8a939e]">
+          {Math.round(pt.avgSlippageBps)} bps slip
         </span>
       </div>
-      <div className="space-y-1.5 text-[12px]">
+      <div className="space-y-1.5 text-[13px]">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#868f97]">Simulated PnL</span>
+          <span className="text-[#8a939e]">Simulated PnL</span>
           <span
             className={`tnum font-semibold ${
-              pt.krillPnlUsd >= 0 ? 'text-[#4ebe96]' : 'text-[#e06c75]'
+              pt.krillPnlUsd >= 0 ? 'text-[#34d399]' : 'text-[#f26d7d]'
             }`}
           >
             {formatSignedUsd(pt.krillPnlUsd)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#868f97]">Alpha Retained</span>
+          <span className="text-[#8a939e]">Alpha retained</span>
           <span className="tnum font-semibold text-white">
             {formatPct(pt.alphaRetentionPct)}
           </span>
@@ -177,63 +177,56 @@ export function EquityDecayChart({
   const clipPct = ((draftClip - 100) / (10000 - 100)) * 100;
 
   return (
-    <section className="fey-card p-6 space-y-5">
-      {/* Header + Fey Signal Nav Switcher */}
+    <section className="space-y-5 border-b border-white/[0.08] pb-8">
+      {/* Direct Heading + Segmented Mode Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-medium text-[#868f97]">
-            Execution Simulation
-          </p>
-          <h3 className="fey-heading mt-0.5 text-[20px] text-white">
-            Whale vs. Krill Reality Curve
-          </h3>
-        </div>
+        <h2 className="fey-heading text-[20px] text-white">
+          Whale vs. Krill reality curve
+        </h2>
 
-        <div className="flex items-center gap-5">
+        <div className="kb-tab-group" role="tablist" aria-label="Chart view">
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === 'equity'}
+            data-active={tab === 'equity'}
             onClick={() => setTab('equity')}
-            className={`pb-1.5 text-[13px] font-medium transition border-b-2 ${
-              tab === 'equity'
-                ? 'border-[#ff9457] text-[#ffb085]'
-                : 'border-transparent text-[#868f97] hover:text-[#cccccc]'
-            }`}
+            className="kb-tab text-[13px]"
           >
-            Equity Curve
+            Equity curve
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === 'decay'}
+            data-active={tab === 'decay'}
             onClick={() => setTab('decay')}
-            className={`pb-1.5 text-[13px] font-medium transition border-b-2 ${
-              tab === 'decay'
-                ? 'border-[#ff9457] text-[#ffb085]'
-                : 'border-transparent text-[#868f97] hover:text-[#cccccc]'
-            }`}
+            className="kb-tab text-[13px]"
           >
-            Latency Decay
+            Latency decay
           </button>
         </div>
       </div>
 
-      {/* Hero Telemetry Strip */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="fey-well border-[#4da3ff]/20 bg-gradient-to-b from-[#4da3ff]/[0.07] to-[#131313] px-4 py-3">
-          <div className="flex items-center gap-2 text-[11px] text-[#98a2ab]">
-            <span className="h-2 w-2 rounded-full bg-[#4da3ff] shadow-[0_0_10px_#4da3ff]" />
-            Whale Cumulative
+      {/* Open Telemetry Strip (No Nested Card Boxes) */}
+      <div className="grid grid-cols-1 gap-4 border-y border-white/[0.08] py-4 sm:grid-cols-3 sm:divide-x sm:divide-white/[0.08]">
+        <div>
+          <div className="flex items-center gap-2 text-[13px] text-[#8a939e]">
+            <span className="h-2 w-2 rounded-full bg-[#4da3ff]" />
+            Whale cumulative
           </div>
-          <div className="tnum mt-1 text-[22px] font-bold tracking-[-0.05em] text-white">
+          <div className="tnum mt-1 text-[22px] font-bold tracking-[-0.04em] text-white">
             {formatSignedUsd(summary.whaleRealizedPnlUsd, true)}
           </div>
         </div>
 
-        <div className="fey-well border-[#ff9457]/25 bg-gradient-to-b from-[#ff9457]/[0.08] to-[#131313] px-4 py-3">
-          <div className="flex items-center gap-2 text-[11px] text-[#98a2ab]">
-            <span className="h-2 w-2 rounded-full bg-[#ff9457] shadow-[0_0_10px_#ff9457]" />
-            Krill Sim (+{latencySec}s)
+        <div className="sm:pl-5">
+          <div className="flex items-center gap-2 text-[13px] text-[#8a939e]">
+            <span className="h-2 w-2 rounded-full bg-[#ff8547]" />
+            Krill sim (+{latencySec}s)
           </div>
           <div
-            className={`tnum mt-1 text-[22px] font-bold tracking-[-0.05em] ${
+            className={`tnum mt-1 text-[22px] font-bold tracking-[-0.04em] ${
               summary.krillRealizedPnlUsd >= 0
                 ? 'text-[#34d399]'
                 : 'text-[#f26d7d]'
@@ -243,15 +236,15 @@ export function EquityDecayChart({
           </div>
         </div>
 
-        <div className="fey-well px-4 py-3">
-          <div className="flex items-center justify-between text-[11px] text-[#98a2ab]">
-            <span>Execution Drag Δ</span>
-            <span className="tnum text-[#ffb085]">
+        <div className="sm:pl-5">
+          <div className="flex items-center justify-between text-[13px] text-[#8a939e]">
+            <span>Execution drag</span>
+            <span className="tnum text-[#ff8547]">
               {formatPct(summary.alphaDecayPct)} decay
             </span>
           </div>
           <div
-            className={`tnum mt-1 text-[22px] font-bold tracking-[-0.05em] ${
+            className={`tnum mt-1 text-[22px] font-bold tracking-[-0.04em] ${
               pnlGap < 0 ? 'text-[#f26d7d]' : 'text-[#34d399]'
             }`}
           >
@@ -262,14 +255,14 @@ export function EquityDecayChart({
 
       {/* Tactile Range Controls */}
       {!compactControls && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="fey-well p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="inline-flex items-center gap-1.5 text-[#cccccc]">
-                <Clock className="h-3.5 w-3.5 text-[#ffa16c]" />
-                Copy Latency
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between text-[13px]">
+              <span className="inline-flex items-center gap-1.5 text-[#cfd5db]">
+                <Clock className="h-3.5 w-3.5 text-[#ff8547]" />
+                Copy latency
               </span>
-              <span className="tnum font-semibold text-[#ffa16c]">
+              <span className="tnum font-semibold text-[#ff8547]">
                 +{draftLatency}s
               </span>
             </div>
@@ -284,25 +277,24 @@ export function EquityDecayChart({
               onTouchEnd={() => commitParams(draftLatency, draftClip)}
               onKeyUp={() => commitParams(draftLatency, draftClip)}
               style={{
-                background: `linear-gradient(to right, #ffa16c 0%, #ffa16c ${latPct}%, rgba(134,143,151,0.22) ${latPct}%, rgba(134,143,151,0.22) 100%)`,
+                background: `linear-gradient(to right, #ff8547 0%, #ff8547 ${latPct}%, rgba(255,255,255,0.12) ${latPct}%, rgba(255,255,255,0.12) 100%)`,
               }}
               className="fey-slider w-full"
               aria-label="Copy latency in seconds"
             />
-            <div className="flex flex-wrap gap-1.5">
+            <div className="kb-tab-group" role="radiogroup" aria-label="Latency presets">
               {LATENCY_PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
+                  role="radio"
+                  aria-checked={draftLatency === preset}
+                  data-active={draftLatency === preset}
                   onClick={() => {
                     setDraftLatency(preset);
                     commitParams(preset, draftClip);
                   }}
-                  className={`tnum rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
-                    draftLatency === preset
-                      ? 'border border-[#ffa16c]/70 bg-[#ffa16c]/10 text-[#ffa16c]'
-                      : 'border border-white/10 text-[#868f97] hover:text-white'
-                  }`}
+                  className="kb-tab tnum text-[12px]"
                 >
                   {preset}s
                 </button>
@@ -310,11 +302,11 @@ export function EquityDecayChart({
             </div>
           </div>
 
-          <div className="fey-well p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="inline-flex items-center gap-1.5 text-[#cccccc]">
-                <DollarSign className="h-3.5 w-3.5 text-[#479ffa]" />
-                Your Clip Size
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between text-[13px]">
+              <span className="inline-flex items-center gap-1.5 text-[#cfd5db]">
+                <DollarSign className="h-3.5 w-3.5 text-[#4da3ff]" />
+                Your clip size
               </span>
               <span className="tnum font-semibold text-white">
                 {formatUsd(draftClip)}
@@ -331,25 +323,24 @@ export function EquityDecayChart({
               onTouchEnd={() => commitParams(draftLatency, draftClip)}
               onKeyUp={() => commitParams(draftLatency, draftClip)}
               style={{
-                background: `linear-gradient(to right, #479ffa 0%, #479ffa ${clipPct}%, rgba(134,143,151,0.22) ${clipPct}%, rgba(134,143,151,0.22) 100%)`,
+                background: `linear-gradient(to right, #4da3ff 0%, #4da3ff ${clipPct}%, rgba(255,255,255,0.12) ${clipPct}%, rgba(255,255,255,0.12) 100%)`,
               }}
               className="fey-slider w-full"
               aria-label="Your clip size in USD"
             />
-            <div className="flex flex-wrap gap-1.5">
+            <div className="kb-tab-group" role="radiogroup" aria-label="Clip presets">
               {CLIP_PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
+                  role="radio"
+                  aria-checked={draftClip === preset}
+                  data-active={draftClip === preset}
                   onClick={() => {
                     setDraftClip(preset);
                     commitParams(draftLatency, preset);
                   }}
-                  className={`tnum rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
-                    draftClip === preset
-                      ? 'border border-[#479ffa]/70 bg-[#479ffa]/10 text-white'
-                      : 'border border-white/10 text-[#868f97] hover:text-white'
-                  }`}
+                  className="kb-tab tnum text-[12px]"
                 >
                   {formatUsd(preset, true)}
                 </button>
@@ -359,12 +350,12 @@ export function EquityDecayChart({
         </div>
       )}
 
-      {/* Main Chart Canvas */}
-      <div className="relative h-[300px] w-full rounded-[12px] border border-white/[0.06] bg-[#131313] p-3 pt-4">
+      {/* Main Chart Surface */}
+      <div className="kb-surface relative h-[300px] w-full p-3 pt-4">
         {loading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[12px] bg-[#0b0b0b]/70 backdrop-blur-[2px]">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#525252] bg-[#191919] px-4 py-1.5 text-[12px] text-white shadow-lg">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ffa16c]" />
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[14px] bg-[#0b0b0b]/75 backdrop-blur-[2px]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121212] px-4 py-1.5 text-[13px] text-white">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ff8547]" />
               Re-simulating fills…
             </div>
           </div>
@@ -379,29 +370,13 @@ export function EquityDecayChart({
               >
                 <defs>
                   <linearGradient id="feyWhaleGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#4da3ff" stopOpacity={0.48} />
-                    <stop offset="55%" stopColor="#4da3ff" stopOpacity={0.14} />
-                    <stop offset="100%" stopColor="#4da3ff" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#479ffa" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#479ffa" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="feyKrillGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ff9457" stopOpacity={0.5} />
-                    <stop offset="55%" stopColor="#ff9457" stopOpacity={0.14} />
-                    <stop offset="100%" stopColor="#ff9457" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#ffa16c" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#ffa16c" stopOpacity={0} />
                   </linearGradient>
-                  <filter id="glowBlue" x="-10%" y="-10%" width="120%" height="120%">
-                    <feGaussianBlur stdDeviation="3.2" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                  <filter id="glowEmber" x="-10%" y="-10%" width="120%" height="120%">
-                    <feGaussianBlur stdDeviation="3.4" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="2 4"
@@ -410,27 +385,27 @@ export function EquityDecayChart({
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#868f97', fontSize: 11 }}
+                  tick={{ fill: '#8a939e', fontSize: 12 }}
                   axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
                   tickLine={false}
                   minTickGap={30}
                   dy={6}
                 />
                 <YAxis
-                  tick={{ fill: '#868f97', fontSize: 11 }}
+                  tick={{ fill: '#8a939e', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
-                  width={66}
+                  width={68}
                   tickFormatter={(v) => formatSignedUsd(Number(v), true)}
                 />
                 <ReferenceLine
                   y={0}
-                  stroke="rgba(255,255,255,0.22)"
+                  stroke="rgba(255,255,255,0.2)"
                   strokeDasharray="3 3"
                 />
                 <Tooltip
                   cursor={{
-                    stroke: 'rgba(255,255,255,0.22)',
+                    stroke: 'rgba(255,255,255,0.2)',
                     strokeWidth: 1,
                     strokeDasharray: '3 3',
                   }}
@@ -439,14 +414,13 @@ export function EquityDecayChart({
                 <Area
                   type="monotone"
                   dataKey="whaleCumPnl"
-                  stroke="#4da3ff"
-                  strokeWidth={2.75}
+                  stroke="#479ffa"
+                  strokeWidth={2.25}
                   fill="url(#feyWhaleGrad)"
-                  filter="url(#glowBlue)"
                   dot={false}
                   activeDot={{
-                    r: 5.5,
-                    fill: '#4da3ff',
+                    r: 4.5,
+                    fill: '#479ffa',
                     stroke: '#0b0b0b',
                     strokeWidth: 2,
                   }}
@@ -454,14 +428,13 @@ export function EquityDecayChart({
                 <Area
                   type="monotone"
                   dataKey="krillCumPnl"
-                  stroke="#ff9457"
-                  strokeWidth={2.75}
+                  stroke="#ffa16c"
+                  strokeWidth={2.25}
                   fill="url(#feyKrillGrad)"
-                  filter="url(#glowEmber)"
                   dot={false}
                   activeDot={{
-                    r: 5.5,
-                    fill: '#ff9457',
+                    r: 4.5,
+                    fill: '#ffa16c',
                     stroke: '#0b0b0b',
                     strokeWidth: 2,
                   }}
@@ -469,7 +442,7 @@ export function EquityDecayChart({
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-full items-center justify-center p-6 text-center text-[13px] text-[#868f97]">
+            <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-[#8a939e]">
               No matched round-trip trades available to plot an equity curve for this wallet.
             </div>
           )
@@ -480,20 +453,6 @@ export function EquityDecayChart({
               margin={{ top: 12, right: 14, left: 2, bottom: 4 }}
               barCategoryGap="24%"
             >
-              <defs>
-                <linearGradient id="barBlue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#70b8ff" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#2c7be5" stopOpacity={0.55} />
-                </linearGradient>
-                <linearGradient id="barGrowth" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#5ef2bd" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#1fa87a" stopOpacity={0.55} />
-                </linearGradient>
-                <linearGradient id="barNeg" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ff8a98" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#d9485b" stopOpacity={0.55} />
-                </linearGradient>
-              </defs>
               <CartesianGrid
                 strokeDasharray="2 4"
                 stroke="rgba(255,255,255,0.06)"
@@ -501,41 +460,42 @@ export function EquityDecayChart({
               />
               <XAxis
                 dataKey="latencySec"
-                tick={{ fill: '#868f97', fontSize: 11 }}
+                tick={{ fill: '#8a939e', fontSize: 12 }}
                 axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
                 tickLine={false}
-                tickFormatter={(v) => (v === 0 ? '0s (Whale)' : `+${v}s`)}
+                tickFormatter={(v) => (v === 0 ? '0s base' : `+${v}s`)}
                 dy={6}
               />
               <YAxis
-                tick={{ fill: '#868f97', fontSize: 11 }}
+                tick={{ fill: '#8a939e', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
-                width={66}
+                width={68}
                 tickFormatter={(v) => formatSignedUsd(Number(v), true)}
               />
               <ReferenceLine
                 y={0}
-                stroke="rgba(255,255,255,0.22)"
+                stroke="rgba(255,255,255,0.2)"
                 strokeDasharray="3 3"
               />
               <Tooltip
-                cursor={{ fill: 'rgba(255,255,255,0.035)' }}
+                cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                 content={<DecayTooltip />}
               />
-              <Bar dataKey="krillPnlUsd" radius={[8, 8, 2, 2]} maxBarSize={48}>
+              <Bar dataKey="krillPnlUsd" radius={[6, 6, 2, 2]} maxBarSize={48}>
                 {decayCurve.map((entry) => {
                   const isSelected = entry.latencySec === latencySec;
-                  const fillUrl =
+                  const fillColor =
                     entry.latencySec === 0
-                      ? 'url(#barBlue)'
+                      ? '#4da3ff'
                       : entry.krillPnlUsd < 0
-                        ? 'url(#barNeg)'
-                        : 'url(#barGrowth)';
+                        ? '#f26d7d'
+                        : '#34d399';
                   return (
                     <Cell
                       key={entry.latencySec}
-                      fill={fillUrl}
+                      fill={fillColor}
+                      fillOpacity={isSelected ? 1 : 0.78}
                       stroke={isSelected ? '#ffffff' : 'transparent'}
                       strokeWidth={isSelected ? 1.5 : 0}
                     />
@@ -547,7 +507,7 @@ export function EquityDecayChart({
         )}
       </div>
 
-      {/* Latency Retention Micro-Strip (when in Decay tab) */}
+      {/* Latency Retention Interactive Row */}
       {tab === 'decay' && decayCurve.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {decayCurve.map((pt) => {
@@ -562,21 +522,21 @@ export function EquityDecayChart({
                     commitParams(pt.latencySec, draftClip);
                   }
                 }}
-                className={`rounded-[10px] border px-2.5 py-2 text-left transition ${
+                className={`rounded-[10px] border px-3 py-2 text-left transition-colors duration-150 ${
                   active
-                    ? 'border-[#ff9457]/75 bg-[#ff9457]/12 shadow-[0_0_16px_rgba(255,148,87,0.2)]'
-                    : 'border-white/[0.06] bg-[#131313]/70 hover:border-[#ff9457]/35'
+                    ? 'border-[#ff8547] bg-[#171717]'
+                    : 'border-white/[0.08] bg-[#121212] hover:border-white/25'
                 }`}
               >
-                <div className="tnum text-[10px] text-[#868f97]">
-                  {pt.latencySec === 0 ? '0s Base' : `+${pt.latencySec}s`}
+                <div className="tnum text-[12px] text-[#8a939e]">
+                  {pt.latencySec === 0 ? '0s base' : `+${pt.latencySec}s`}
                 </div>
                 <div
-                  className={`tnum mt-0.5 text-[13px] font-semibold ${
+                  className={`tnum mt-0.5 text-[14px] font-semibold ${
                     pt.alphaRetentionPct >= 70
                       ? 'text-[#34d399]'
                       : pt.alphaRetentionPct >= 40
-                        ? 'text-[#ff9457]'
+                        ? 'text-[#ff8547]'
                         : 'text-[#f26d7d]'
                   }`}
                 >
@@ -588,18 +548,18 @@ export function EquityDecayChart({
         </div>
       )}
 
-      {/* Footer Attribution */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-[11px] text-[#868f97]">
+      {/* Attribution Line */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#8a939e]">
         <span>
-          Deterministic simulation using real onchain swap fills &amp; 1m pool candles
+          Deterministic simulation from onchain swap fills and 1m pool candles.
         </span>
         <span>
-          OHLCV &amp; swap fills via{' '}
+          OHLCV &amp; fills via{' '}
           <a
             href="https://www.coingecko.com/en/api"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#cccccc] underline decoration-[#525252] underline-offset-2 hover:text-[#ffa16c]"
+            className="text-white underline decoration-[#ff8547] underline-offset-4 transition-colors duration-150 hover:text-[#ff8547]"
           >
             CoinGecko API
           </a>

@@ -9,7 +9,6 @@ import {
   Shield,
   ShieldCheck,
   ShieldOff,
-  Sparkles,
 } from 'lucide-react';
 import {
   MoeSharkIcon,
@@ -39,39 +38,35 @@ const ARCHETYPE_META: Record<
   WhaleArchetype,
   {
     label: string;
-    badgeClass: string;
+    textClass: string;
     animal: 'whale' | 'shark';
   }
 > = {
   SNIPER_SHARK: {
-    label: 'Sniper Shark',
-    badgeClass:
-      'border-[#f26d7d]/60 text-[#ff96a3] bg-[#f26d7d]/14 shadow-[0_0_14px_rgba(242,109,125,0.2)]',
+    label: 'Sniper shark',
+    textClass: 'text-[#e06c75]',
     animal: 'shark',
   },
   EXIT_LIQUIDITY_BAIT: {
-    label: 'Exit Liquidity Bait',
-    badgeClass:
-      'border-[#f26d7d]/65 text-[#ff96a3] bg-[#f26d7d]/16 shadow-[0_0_14px_rgba(242,109,125,0.24)]',
+    label: 'Exit liquidity bait',
+    textClass: 'text-[#e06c75]',
     animal: 'shark',
   },
   MOMENTUM_ORCA: {
-    label: 'Momentum Orca',
-    badgeClass:
-      'border-[#ff9457]/60 text-[#ffb085] bg-[#ff9457]/14 shadow-[0_0_14px_rgba(255,148,87,0.22)]',
+    label: 'Momentum orca',
+    textClass: 'text-[#ffa16c]',
     animal: 'whale',
   },
   DEEP_WATER_WHALE: {
-    label: 'Deep Water Whale',
-    badgeClass:
-      'border-[#34d399]/60 text-[#5ef2bd] bg-[#34d399]/14 shadow-[0_0_14px_rgba(52,211,153,0.2)]',
+    label: 'Deep water whale',
+    textClass: 'text-[#4ebe96]',
     animal: 'whale',
   },
 };
 
 const QUICK_QUESTIONS = [
   'Why did simulated PnL diverge from the whale?',
-  'What clip size & latency limit is safest here?',
+  'What clip size and latency limit is safest here?',
   'Are thin pools creating exit-liquidity risk?',
 ];
 
@@ -130,40 +125,30 @@ export function DeepSeekAutopsy({
   const isShieldApplied = Boolean(activeShield);
 
   return (
-    <section className="fey-card-ember p-6 space-y-6">
-      {/* Header with Minimal Eyeless Moe Icon */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="space-y-8">
+      {/* Direct Header — Zero Eyebrow, Zero Decorative Pill */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-4">
           {isShieldApplied ? (
-            <MoeTurtleIcon size={52} />
+            <MoeTurtleIcon size={48} />
           ) : archetypeCfg?.animal === 'shark' ? (
-            <MoeSharkIcon size={52} />
+            <MoeSharkIcon size={48} />
           ) : (
-            <MoeWhaleIcon size={52} />
+            <MoeWhaleIcon size={48} />
           )}
           <div>
-            <div className="flex items-center gap-2">
-              <p className="text-[11px] font-medium text-[#868f97]">
-                AI Whale Autopsy
-              </p>
-              <span className="rounded-full border border-[#ffa16c]/45 px-2 py-0.5 text-[10px] font-medium text-[#ffa16c]">
-                Beta
-              </span>
-            </div>
-            <h2 className="fey-heading mt-0.5 text-[20px] text-white">
-              Forensic Memo &amp; Krill Shield
-            </h2>
-            <p className="text-[12px] text-[#868f97]">
-              Explains deterministic CoinGecko &amp; Jupiter numbers only — never fabricates metrics.
+            <h1 className="fey-heading text-[26px] text-white">
+              Whale autopsy
+            </h1>
+            <p className="mt-0.5 text-[14px] text-[#8a939e]">
+              Explains deterministic CoinGecko and Jupiter metrics without fabricating numbers.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-4">
           {autopsy && archetypeCfg && (
-            <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-medium uppercase ${archetypeCfg.badgeClass}`}
-            >
+            <span className={`text-[14px] font-semibold ${archetypeCfg.textClass}`}>
               {archetypeCfg.label}
             </span>
           )}
@@ -171,83 +156,80 @@ export function DeepSeekAutopsy({
             type="button"
             onClick={onRunAutopsy}
             disabled={loading}
-            className="fey-pill-cta inline-flex h-9 items-center gap-1.5 px-4 text-[12px] font-medium disabled:opacity-50"
+            className="kb-btn-primary inline-flex h-10 items-center gap-2 px-5 text-[13px] disabled:opacity-50"
           >
             {loading ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ffa16c]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 Analyzing…
               </>
+            ) : autopsy ? (
+              'Re-run autopsy'
             ) : (
-              <>
-                <Sparkles className="h-3.5 w-3.5 text-[#ffa16c]" />
-                {autopsy ? 'Re-run Autopsy' : 'Generate Autopsy'}
-              </>
+              'Generate autopsy'
             )}
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-[10px] border border-[#e06c75]/40 bg-[#e06c75]/10 px-4 py-3 text-[13px] text-[#f3b0b5]">
+        <div className="border-l-2 border-[#f26d7d] bg-[#121212] px-4 py-3 text-[14px] text-[#ffc4cb]">
           {error}
         </div>
       )}
 
       {loading && !autopsy ? (
-        <div className="fey-well flex flex-col items-center justify-center gap-3 py-10 text-center">
-          <MoeWhaleIcon size={64} className="animate-pulse" />
-          <div className="space-y-1">
-            <p className="text-[14px] font-medium text-white">
-              Analyzing whale execution profile…
-            </p>
-            <p className="text-[12px] text-[#868f97]">
-              Classifying archetype and synthesizing Krill Shield guardrails.
-            </p>
-          </div>
+        <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+          <MoeWhaleIcon size={60} />
+          <p className="text-[15px] font-semibold text-white">
+            Analyzing whale execution profile…
+          </p>
+          <p className="text-[14px] text-[#8a939e]">
+            Classifying archetype and synthesizing Krill Shield guardrails.
+          </p>
         </div>
       ) : autopsy ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Forensic Memo */}
-          <div className="fey-well p-5 space-y-4 lg:col-span-7">
-            <div className="space-y-1.5">
-              <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-white">
+          <div className="space-y-5 lg:col-span-7">
+            <div className="space-y-2">
+              <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-white">
                 {autopsy.headline}
-              </h3>
-              <p className="text-[13px] leading-[1.55] text-[#cccccc]">
+              </h2>
+              <p className="max-w-[62ch] text-[14px] leading-[1.6] text-[#cfd5db]">
                 {autopsy.verdict}
               </p>
             </div>
 
             {autopsy.keyFindings.length > 0 && (
-              <ul className="space-y-2 border-t border-white/[0.07] pt-3.5">
+              <ul className="space-y-2.5 border-t border-white/[0.08] pt-4">
                 {autopsy.keyFindings.map((finding, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2.5 text-[13px] leading-[1.5] text-[#cccccc]"
+                    className="flex items-start gap-2.5 text-[14px] leading-[1.55] text-[#cfd5db]"
                   >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffa16c]" />
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff8547]" />
                     <span>{finding}</span>
                   </li>
                 ))}
               </ul>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-[11px] text-[#868f97]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3 text-[13px] text-[#8a939e]">
               <span>Model: {autopsy.modelUsed}</span>
               {autopsy.reasoning && (
                 <button
                   type="button"
                   onClick={() => setShowReasoning((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[#cccccc] hover:text-white"
+                  className="inline-flex items-center gap-1 text-[#cfd5db] transition-colors duration-150 hover:text-white"
                 >
                   {showReasoning ? (
                     <>
-                      Hide reasoning <ChevronUp className="h-3.5 w-3.5" />
+                      Hide reasoning <ChevronUp className="h-4 w-4" />
                     </>
                   ) : (
                     <>
-                      Show reasoning <ChevronDown className="h-3.5 w-3.5" />
+                      Show reasoning <ChevronDown className="h-4 w-4" />
                     </>
                   )}
                 </button>
@@ -255,69 +237,60 @@ export function DeepSeekAutopsy({
             </div>
 
             {showReasoning && autopsy.reasoning && (
-              <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] p-3.5 text-[12px] leading-[1.5] text-[#868f97] whitespace-pre-wrap">
+              <div className="kb-surface p-4 text-[13px] leading-[1.55] text-[#8a939e] whitespace-pre-wrap">
                 {autopsy.reasoning}
               </div>
             )}
           </div>
 
-          {/* Right: Executable Krill Shield Card */}
-          <div className="fey-well flex flex-col justify-between p-5 space-y-4 lg:col-span-5">
-            <div className="space-y-3.5">
+          {/* Right: Executable Krill Shield Panel */}
+          <div className="kb-surface flex flex-col justify-between p-6 space-y-5 lg:col-span-5">
+            <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-3">
                   <MoeTurtleIcon size={38} />
                   <div>
-                    <div className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
-                      <Shield className="h-3.5 w-3.5 text-[#4ebe96]" />
-                      Krill Shield Guardrails
+                    <div className="flex items-center gap-1.5 text-[15px] font-semibold text-white">
+                      <Shield className="h-4 w-4 text-[#34d399]" />
+                      Krill Shield guardrails
                     </div>
-                    <div className="text-[11px] text-[#868f97]">
+                    <div className="text-[13px] text-[#8a939e]">
                       {isShieldApplied
-                        ? 'Active — thin pools filtered'
-                        : 'Ready to enforce on sim & Jupiter'}
+                        ? 'Armed, thin pools filtered'
+                        : 'Ready to enforce on sim and Jupiter'}
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase ${
-                    isShieldApplied
-                      ? 'border-[#4ebe96]/50 text-[#4ebe96]'
-                      : 'border-[#525252] text-[#868f97]'
-                  }`}
-                >
-                  {isShieldApplied ? 'Armed' : 'Standby'}
-                </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-[12px]">
-                <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] px-3 py-2">
-                  <div className="text-[10px] text-[#868f97]">Max Latency</div>
-                  <div className="tnum mt-0.5 font-semibold text-white">
+              <div className="grid grid-cols-2 gap-4 border-y border-white/[0.08] py-4 text-[13px]">
+                <div>
+                  <div className="text-[#8a939e]">Max latency</div>
+                  <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
                     ≤ {autopsy.krillShield.maxLatencySec}s
                   </div>
                 </div>
-                <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] px-3 py-2">
-                  <div className="text-[10px] text-[#868f97]">Min Pool Liq</div>
-                  <div className="tnum mt-0.5 font-semibold text-white">
+                <div>
+                  <div className="text-[#8a939e]">Min pool liquidity</div>
+                  <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
                     ≥ {formatUsd(autopsy.krillShield.minPoolLiquidityUsd, true)}
                   </div>
                 </div>
-                <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] px-3 py-2">
-                  <div className="text-[10px] text-[#868f97]">Max Clip Size</div>
-                  <div className="tnum mt-0.5 font-semibold text-white">
+                <div>
+                  <div className="text-[#8a939e]">Max clip size</div>
+                  <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
                     ≤ {formatUsd(autopsy.krillShield.maxClipUsd)}
                   </div>
                 </div>
-                <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] px-3 py-2">
-                  <div className="text-[10px] text-[#868f97]">Max Slippage</div>
-                  <div className="tnum mt-0.5 font-semibold text-white">
+                <div>
+                  <div className="text-[#8a939e]">Max slippage</div>
+                  <div className="tnum mt-0.5 text-[16px] font-semibold text-white">
                     ≤ {autopsy.krillShield.maxSlippageBps} bps
                   </div>
                 </div>
               </div>
 
-              <p className="text-[12px] leading-[1.5] text-[#868f97]">
+              <p className="text-[13px] leading-[1.55] text-[#8a939e]">
                 {autopsy.krillShield.rationale}
               </p>
             </div>
@@ -327,10 +300,10 @@ export function DeepSeekAutopsy({
               onClick={() =>
                 onToggleShield(isShieldApplied ? null : autopsy.krillShield)
               }
-              className={`inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border text-[13px] font-medium transition ${
+              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14px] font-semibold transition-colors duration-150 ${
                 isShieldApplied
-                  ? 'border-[#e06c75]/55 bg-[#0b0b0b] text-[#e06c75] hover:border-[#e06c75]'
-                  : 'fey-pill-cta'
+                  ? 'border border-[#f26d7d]/60 bg-transparent text-[#f26d7d] hover:bg-[#f26d7d]/10'
+                  : 'kb-btn-primary'
               }`}
             >
               {isShieldApplied ? (
@@ -340,7 +313,7 @@ export function DeepSeekAutopsy({
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="h-4 w-4 text-[#4ebe96]" />
+                  <ShieldCheck className="h-4 w-4" />
                   Arm Krill Shield
                 </>
               )}
@@ -348,28 +321,28 @@ export function DeepSeekAutopsy({
           </div>
         </div>
       ) : (
-        <div className="fey-well flex flex-col items-center justify-center gap-3 py-8 text-center">
-          <MoeWhaleIcon size={58} />
-          <p className="text-[13px] text-[#868f97]">
-            Click <strong className="text-white">Generate Autopsy</strong> to classify this whale and synthesize Krill Shield guardrails.
+        <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+          <MoeWhaleIcon size={56} />
+          <p className="text-[14px] text-[#8a939e]">
+            Click <strong className="text-white">Generate autopsy</strong> to classify this whale and synthesize Krill Shield guardrails.
           </p>
         </div>
       )}
 
       {/* Forensic Desk Q&A */}
-      <div className="border-t border-white/[0.07] pt-5 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[12px] font-medium text-[#868f97]">
-            Ask the Forensic Desk
-          </span>
-          <div className="flex flex-wrap gap-1.5">
+      <div className="border-t border-white/[0.08] pt-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-[16px] font-semibold text-white">
+            Ask the forensic desk
+          </h3>
+          <div className="flex flex-wrap gap-2">
             {QUICK_QUESTIONS.map((q) => (
               <button
                 key={q}
                 type="button"
                 disabled={qaLoading}
                 onClick={() => askQuestion(q)}
-                className="fey-pill-ghost px-3 py-1 text-[11px] disabled:opacity-40"
+                className="text-[13px] text-[#4da3ff] transition-colors duration-150 hover:text-white disabled:opacity-40"
               >
                 {q}
               </button>
@@ -378,13 +351,16 @@ export function DeepSeekAutopsy({
         </div>
 
         {qaHistory.length > 0 && (
-          <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
             {qaHistory.map((item, idx) => (
-              <div key={idx} className="fey-well p-3.5 space-y-2 text-[13px]">
-                <div className="font-medium text-[#ffa16c]">Q: {item.q}</div>
+              <div
+                key={idx}
+                className="kb-surface p-4 space-y-2 text-[14px]"
+              >
+                <div className="font-medium text-[#ff8547]">Q: {item.q}</div>
                 <div className="flex items-start gap-2.5">
                   <MoeWhaleIcon size={28} className="mt-0.5" />
-                  <div className="leading-[1.5] text-[#cccccc] whitespace-pre-wrap">
+                  <div className="leading-[1.55] text-[#cfd5db] whitespace-pre-wrap">
                     {item.a}
                   </div>
                 </div>
@@ -393,7 +369,7 @@ export function DeepSeekAutopsy({
           </div>
         )}
 
-        {qaError && <div className="text-[12px] text-[#e06c75]">{qaError}</div>}
+        {qaError && <div className="text-[13px] text-[#f26d7d]">{qaError}</div>}
 
         <form
           onSubmit={(e) => {
@@ -408,17 +384,17 @@ export function DeepSeekAutopsy({
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask about latency decay, pool depth, or specific trade risks…"
             disabled={qaLoading}
-            className="fey-well h-10 flex-1 px-4 text-[13px] text-white placeholder:text-[#868f97] focus:border-[#cccccc] focus:outline-none"
+            className="kb-input h-11 flex-1 px-4 text-[14px] placeholder:text-[#8a939e]"
           />
           <button
             type="submit"
             disabled={qaLoading || !question.trim()}
-            className="fey-pill-cta inline-flex h-10 items-center gap-1.5 px-5 text-[12px] font-medium disabled:opacity-45"
+            className="kb-btn-primary inline-flex h-11 items-center gap-1.5 px-5 text-[14px] disabled:opacity-45"
           >
             {qaLoading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-4 w-4" />
             )}
             Ask
           </button>

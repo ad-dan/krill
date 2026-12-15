@@ -94,46 +94,37 @@ export function JupiterGuardPanel({
   };
 
   return (
-    <section className="fey-card p-6 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-medium text-[#868f97]">
-            Live Execution Gate
-          </p>
-          <h2 className="fey-heading mt-0.5 text-[20px] text-white">
-            Whale Open Holdings &amp; Jupiter Guard
-          </h2>
-          <p className="mt-0.5 text-[13px] text-[#868f97]">
-            Pre-flight any token through live Jupiter v1 routing for your{' '}
-            <span className="tnum font-medium text-white">
-              {formatUsd(clipSizeUsd)}
-            </span>{' '}
-            clip before executing.
-          </p>
-        </div>
-
-        <span className="rounded-full border border-[#525252] bg-[#131313] px-3 py-1 text-[11px] font-medium text-[#cccccc]">
-          Jupiter Swap v1 · Live Quote
-        </span>
+    <section className="space-y-6">
+      <div className="border-b border-white/[0.08] pb-5">
+        <h1 className="fey-heading text-[26px] text-white">
+          Jupiter Guard
+        </h1>
+        <p className="mt-1 text-[14px] text-[#8a939e]">
+          Pre-flight any token through live Jupiter v1 routing for your{' '}
+          <span className="tnum font-semibold text-white">
+            {formatUsd(clipSizeUsd)}
+          </span>{' '}
+          clip before executing.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Left: Open Holdings */}
-        <div className="space-y-3 lg:col-span-6">
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#cccccc]">
-              <Wallet2 className="h-3.5 w-3.5 text-[#868f97]" />
-              Current Whale Balances
+        <div className="space-y-4 lg:col-span-6">
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+              <Wallet2 className="h-4 w-4 text-[#8a939e]" />
+              Current whale balances
             </span>
-            <span className="text-[#868f97]">Click any token to quote</span>
+            <span className="text-[#8a939e]">Select a token to quote</span>
           </div>
 
           {quotableHoldings.length === 0 ? (
-            <div className="fey-well p-6 text-center text-[13px] text-[#868f97]">
+            <div className="kb-surface p-6 text-center text-[14px] text-[#8a939e]">
               No non-USDC open Solana token holdings returned for this wallet. Paste a token mint below to test Jupiter Guard.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {quotableHoldings.map((h) => {
                 const isActive = selectedMint === h.tokenAddress;
                 return (
@@ -144,25 +135,25 @@ export function JupiterGuardPanel({
                       runQuote(h.tokenAddress, h.symbol, h.totalReserveUsd)
                     }
                     disabled={loading}
-                    className={`flex items-center justify-between rounded-[12px] border p-3.5 text-left transition ${
+                    className={`flex items-center justify-between rounded-[16px] border p-3.5 text-left transition-colors duration-150 ${
                       isActive
-                        ? 'border-[#479ffa] bg-[#131313]'
-                        : 'border-white/[0.08] bg-[#131313] hover:border-[#868f97]/60'
+                        ? 'border-[#479ffa] bg-[#191919]'
+                        : 'border-white/[0.06] bg-[#191919] hover:border-[#868f97]/60'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-[13px] font-semibold text-white">
+                      <div className="text-[14px] font-semibold text-white">
                         ${h.symbol}
                       </div>
-                      <div className="tnum mt-0.5 text-[11px] text-[#868f97]">
+                      <div className="tnum mt-0.5 text-[12px] text-[#8a939e]">
                         {formatTokenPrice(h.priceUsd)}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="tnum text-[13px] font-semibold text-white">
+                      <div className="tnum text-[14px] font-semibold text-white">
                         {formatUsd(h.valueUsd, true)}
                       </div>
-                      <div className="text-[11px] text-[#479ffa]">Quote →</div>
+                      <div className="text-[12px] text-[#4da3ff]">Quote →</div>
                     </div>
                   </button>
                 );
@@ -177,7 +168,7 @@ export function JupiterGuardPanel({
               if (!customMint.trim()) return;
               runQuote(customMint.trim(), shortenAddress(customMint.trim(), 4));
             }}
-            className="flex items-center gap-2 pt-1"
+            className="flex items-center gap-2.5 pt-1"
           >
             <input
               type="text"
@@ -185,12 +176,12 @@ export function JupiterGuardPanel({
               onChange={(e) => setCustomMint(e.target.value)}
               placeholder="Or paste any Solana token mint to quote…"
               spellCheck={false}
-              className="fey-well h-10 flex-1 px-3.5 text-[12px] text-white placeholder:text-[#868f97] focus:border-[#cccccc] focus:outline-none"
+              className="kb-input h-11 flex-1 px-4 text-[13px] placeholder:text-[#8a939e]"
             />
             <button
               type="submit"
               disabled={loading || !customMint.trim()}
-              className="fey-pill-cta inline-flex h-10 items-center gap-1.5 px-4 text-[12px] font-medium disabled:opacity-45"
+              className="kb-btn-primary inline-flex h-11 items-center gap-1.5 px-5 text-[13px] disabled:opacity-45"
             >
               <ArrowRightLeft className="h-3.5 w-3.5" />
               Quote
@@ -199,19 +190,19 @@ export function JupiterGuardPanel({
         </div>
 
         {/* Right: Live Quote & Shield Gate */}
-        <div className="fey-well flex flex-col justify-between p-5 lg:col-span-6">
+        <div className="kb-surface flex flex-col justify-between p-6 lg:col-span-6">
           {loading ? (
-            <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-2.5 text-[13px] text-[#cccccc]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#ffa16c]" />
+            <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-2.5 text-[14px] text-[#cfd5db]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#ff8547]" />
               Fetching live Jupiter v1 route for ${selectedSymbol}…
             </div>
           ) : error ? (
-            <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-3 text-center">
+            <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 text-center">
               <MoeSharkIcon size={54} />
-              <p className="text-[13px] text-[#e06c75]">{error}</p>
+              <p className="text-[14px] text-[#f26d7d]">{error}</p>
             </div>
           ) : guardResult ? (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   {guardResult.passesShield ? (
@@ -220,83 +211,85 @@ export function JupiterGuardPanel({
                     <MoeSharkIcon size={44} />
                   )}
                   <div>
-                    <p className="text-[11px] text-[#868f97]">Route Pre-Flight</p>
-                    <div className="mt-0.5 text-[15px] font-semibold text-white">
+                    <div className="text-[16px] font-semibold text-white">
                       USDC → ${selectedSymbol}{' '}
-                      <span className="tnum font-normal text-[#868f97]">
+                      <span className="tnum font-normal text-[#8a939e]">
                         ({formatUsd(guardResult.clipSizeUsd)})
                       </span>
+                    </div>
+                    <div className="text-[13px] text-[#8a939e]">
+                      Live route pre-flight
                     </div>
                   </div>
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium uppercase ${
+                  className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
                     guardResult.passesShield
-                      ? 'border-[#4ebe96]/50 text-[#4ebe96]'
-                      : 'border-[#e06c75]/50 text-[#e06c75]'
+                      ? 'text-[#34d399]'
+                      : 'text-[#f26d7d]'
                   }`}
                 >
                   {guardResult.passesShield ? (
                     <>
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      Shield Passed
+                      <ShieldCheck className="h-4 w-4" />
+                      Shield passed
                     </>
                   ) : (
                     <>
-                      <ShieldAlert className="h-3.5 w-3.5" />
-                      Shield Blocked
+                      <ShieldAlert className="h-4 w-4" />
+                      Shield blocked
                     </>
                   )}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 text-[12px]">
-                <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] p-3">
-                  <div className="text-[10px] text-[#868f97]">Price Impact</div>
+              <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-4 text-[13px]">
+                <div>
+                  <div className="text-[#8a939e]">Price impact</div>
                   <div
-                    className={`tnum mt-1 text-[16px] font-semibold ${
+                    className={`tnum mt-1 text-[18px] font-bold ${
                       guardResult.quote.priceImpactBps > 150
-                        ? 'text-[#e06c75]'
+                        ? 'text-[#f26d7d]'
                         : guardResult.quote.priceImpactBps > 50
-                          ? 'text-[#ffa16c]'
-                          : 'text-[#4ebe96]'
+                          ? 'text-[#ff8547]'
+                          : 'text-[#34d399]'
                     }`}
                   >
                     {guardResult.quote.priceImpactPct.toFixed(2)}%
                   </div>
-                  <div className="tnum text-[10px] text-[#868f97]">
+                  <div className="tnum text-[12px] text-[#8a939e]">
                     {Math.round(guardResult.quote.priceImpactBps)} bps
                   </div>
                 </div>
 
-                <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] p-3">
-                  <div className="text-[10px] text-[#868f97]">Slippage Cap</div>
-                  <div className="tnum mt-1 text-[16px] font-semibold text-white">
+                <div>
+                  <div className="text-[#8a939e]">Slippage cap</div>
+                  <div className="tnum mt-1 text-[18px] font-bold text-white">
                     {guardResult.quote.slippageBps} bps
                   </div>
-                  <div className="text-[10px] text-[#868f97]">
+                  <div className="text-[12px] text-[#8a939e]">
                     {activeShield ? 'Krill Shield' : 'Default'}
                   </div>
                 </div>
 
-                <div className="rounded-[10px] border border-white/[0.07] bg-[#0b0b0b] p-3">
-                  <div className="text-[10px] text-[#868f97]">Route Hops</div>
-                  <div className="tnum mt-1 text-[16px] font-semibold text-white">
+                <div>
+                  <div className="text-[#8a939e]">Route hops</div>
+                  <div className="tnum mt-1 text-[18px] font-bold text-white">
                     {guardResult.quote.routeSteps}
                   </div>
-                  <div className="truncate text-[10px] text-[#868f97]">
+                  <div className="truncate text-[12px] text-[#8a939e]">
                     {guardResult.quote.routeLabels.join(' → ') || 'Direct'}
                   </div>
                 </div>
               </div>
 
               {guardResult.violations.length > 0 && (
-                <div className="rounded-[10px] border border-[#e06c75]/40 bg-[#e06c75]/10 p-3 space-y-1">
-                  <div className="text-[11px] font-semibold text-[#e06c75]">
-                    Guardrail Violations
+                <div className="border-l-2 border-[#f26d7d] bg-[#0b0b0b] px-4 py-3 space-y-1">
+                  <div className="text-[13px] font-semibold text-[#f26d7d]">
+                    Guardrail violations
                   </div>
-                  <ul className="space-y-1 text-[12px] text-[#f3b0b5]">
+                  <ul className="space-y-1 text-[13px] text-[#ffc4cb]">
                     {guardResult.violations.map((v, i) => (
                       <li key={i}>• {v}</li>
                     ))}
@@ -305,7 +298,7 @@ export function JupiterGuardPanel({
               )}
 
               <div className="flex items-center justify-between gap-3 pt-1">
-                <span className="text-[12px] text-[#868f97]">
+                <span className="text-[13px] text-[#8a939e]">
                   {guardResult.passesShield
                     ? 'Route clears all active risk checks.'
                     : 'Proceeding overrides Krill Shield warnings.'}
@@ -314,18 +307,18 @@ export function JupiterGuardPanel({
                   href={guardResult.quote.swapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="fey-pill-cta inline-flex h-9 items-center gap-1.5 px-4 text-[12px] font-medium"
+                  className="kb-btn-primary inline-flex h-10 shrink-0 items-center gap-1.5 px-5 text-[13px]"
                 >
                   Open in Jupiter
-                  <ExternalLink className="h-3.5 w-3.5 text-[#ffa16c]" />
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             </div>
           ) : (
-            <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-3 text-center">
+            <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 text-center">
               <MoeWhaleIcon size={54} />
-              <p className="max-w-xs text-[13px] text-[#868f97]">
-                Select any of the whale&apos;s open holdings on the left (or paste a Solana mint) to inspect live Jupiter price impact against Krill Shield.
+              <p className="max-w-xs text-[14px] text-[#8a939e]">
+                Select any of the whale&apos;s open holdings on the left, or paste a Solana mint, to inspect live Jupiter price impact.
               </p>
             </div>
           )}

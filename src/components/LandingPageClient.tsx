@@ -34,26 +34,26 @@ interface DiscoverApiResponse {
 }
 
 const PIPELINE_SOURCES = [
-  'CoinGecko Onchain',
-  '1-Min Price Candles',
-  'Pool Reserves',
-  'Jupiter Swap',
-  'Whale Signatures',
+  'CoinGecko trades',
+  'Minute-by-minute prices',
+  'Pool sizes',
+  'Jupiter prices',
+  'Wallet history',
 ];
 
 const PIPELINE_OUTPUTS = [
-  'Copyability Score',
-  'Equity Decay Curve',
-  'Whale Autopsy',
+  'Copy score',
+  'Cost of waiting',
+  'AI trader profile',
   'Krill Shield',
 ];
 
 const PIPELINE_TRACES = [
-  { source: 0, output: 0, status: 'Scoring wallet execution history' },
-  { source: 1, output: 1, status: 'Simulating 1s to 60s latency decay' },
-  { source: 2, output: 3, status: 'Checking DEX pool depth thresholds' },
-  { source: 3, output: 3, status: 'Quoting live Jupiter swap impact' },
-  { source: 4, output: 2, status: 'Classifying whale archetype' },
+  { source: 0, output: 0, status: 'Scoring how easy this wallet is to copy' },
+  { source: 1, output: 1, status: 'Replaying each trade 1 to 60 seconds late' },
+  { source: 2, output: 3, status: 'Checking the pool is big enough to buy into' },
+  { source: 3, output: 3, status: 'Getting a live price from Jupiter' },
+  { source: 4, output: 2, status: 'Working out what kind of trader this is' },
 ];
 
 function formatShortAddr(addr: string): string {
@@ -313,13 +313,13 @@ export function LandingPageClient() {
 
           <nav className="kb-nav-links" aria-label="Primary">
             <a href="#simulation" className="kb-nav-link">
-              Simulation
+              Try it
             </a>
             <a href="#pipeline" className="kb-nav-link">
-              Pipeline
+              The data
             </a>
             <a href="#guardrails" className="kb-nav-link">
-              Guardrails
+              Safety limits
             </a>
           </nav>
 
@@ -329,7 +329,7 @@ export function LandingPageClient() {
                 className={`kb-status-dot${liveWhales.length > 0 ? ' is-live' : ''}`}
                 aria-hidden="true"
               />
-              <span>Solana · CoinGecko Pro</span>
+              <span>Live Solana data</span>
             </div>
 
             <button
@@ -351,7 +351,7 @@ export function LandingPageClient() {
             </button>
 
             <Link href="/app" className="kb-btn-open">
-              <span>Open App</span>
+              <span>Open app</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#ff9d5c]" />
             </Link>
 
@@ -381,7 +381,7 @@ export function LandingPageClient() {
             className="kb-mobile-drawer-link"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <span>Simulation</span>
+            <span>Try it</span>
             <ArrowRight className="h-4 w-4 text-[#ff9d5c]" aria-hidden="true" />
           </a>
           <a
@@ -389,7 +389,7 @@ export function LandingPageClient() {
             className="kb-mobile-drawer-link"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <span>Signal Pipeline</span>
+            <span>The data</span>
             <ArrowRight className="h-4 w-4 text-[#ff9d5c]" aria-hidden="true" />
           </a>
           <a
@@ -397,7 +397,7 @@ export function LandingPageClient() {
             className="kb-mobile-drawer-link"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <span>Guardrails</span>
+            <span>Safety limits</span>
             <ArrowRight className="h-4 w-4 text-[#ff9d5c]" aria-hidden="true" />
           </a>
           <button
@@ -422,21 +422,22 @@ export function LandingPageClient() {
           <section className="kb-hero-slab" id="hero">
             <HalftoneCanvas
               paused={motionPaused}
-              ariaLabel="Animated flare-orange halftone horizon glow"
+              ariaLabel="Animated orange dot pattern"
             />
 
             <div className="kb-hero-content">
               <h1 className="kb-hero-headline">
-                Copy whales,{' '}
+                Copying a whale?{' '}
                 <span className="kb-hero-headline-muted">
-                  not exit liquidity.
+                  See what you&apos;d actually make.
                 </span>
               </h1>
 
               <p className="kb-hero-copy">
-                Audit any Solana wallet before you follow a trade. Deterministic
-                latency decay, pool slippage modeling, AI Whale Autopsy, and
-                live Jupiter guardrails.
+                Paste a Solana wallet and we&apos;ll show what you would have
+                made copying its trades a few seconds late. By the time you
+                buy, the price has usually moved, so the profit on a big
+                trader&apos;s wallet is rarely the profit you get.
               </p>
 
               {/* Working Solana Wallet Audit Form (2A + F2 + F13) */}
@@ -446,23 +447,23 @@ export function LandingPageClient() {
                   className="kb-hero-input"
                   value={walletInput}
                   onChange={(e) => setWalletInput(e.target.value)}
-                  placeholder="Paste any Solana wallet address..."
+                  placeholder="Paste a Solana wallet address"
                   aria-label="Solana wallet address to audit"
                   spellCheck={false}
                   autoComplete="off"
                 />
                 <button type="submit" className="kb-btn-primary">
-                  <span>{walletInput.trim() ? 'Audit Wallet' : 'Open App'}</span>
+                  <span>{walletInput.trim() ? 'Check wallet' : 'Open app'}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>
 
               <div className="kb-hero-subactions">
                 <Link href="/app?demo=1" className="kb-demo-pill">
-                  <span>Try Demo Wallet</span>
+                  <span>Try a sample wallet</span>
                 </Link>
                 <span className="kb-trust-note">
-                  Read-only audit · No wallet connect required
+                  Read-only. You don&apos;t need to connect a wallet.
                 </span>
               </div>
 
@@ -522,8 +523,8 @@ export function LandingPageClient() {
                 >
                   <Activity className="kb-sat-icon" aria-hidden="true" />
                   <div>
-                    <div className="kb-sat-label">CoinGecko Onchain</div>
-                    <div className="kb-sat-val">Trending Solana pools</div>
+                    <div className="kb-sat-label">CoinGecko</div>
+                    <div className="kb-sat-val">Coins trading hot right now</div>
                   </div>
                 </div>
 
@@ -532,8 +533,8 @@ export function LandingPageClient() {
                 >
                   <Sparkles className="kb-sat-icon" aria-hidden="true" />
                   <div>
-                    <div className="kb-sat-label">1-Min Candles</div>
-                    <div className="kb-sat-val">1s to 60s delay model</div>
+                    <div className="kb-sat-label">Minute-by-minute prices</div>
+                    <div className="kb-sat-val">What a delay costs you</div>
                   </div>
                 </div>
 
@@ -542,8 +543,8 @@ export function LandingPageClient() {
                 >
                   <Layers className="kb-sat-icon" aria-hidden="true" />
                   <div>
-                    <div className="kb-sat-label">Jupiter Swap API</div>
-                    <div className="kb-sat-val">Live price impact quote</div>
+                    <div className="kb-sat-label">Jupiter</div>
+                    <div className="kb-sat-val">Live price for your trade</div>
                   </div>
                 </div>
 
@@ -553,7 +554,7 @@ export function LandingPageClient() {
                   <MoeTurtleIcon size={24} framed={false} />
                   <div>
                     <div className="kb-sat-label">Krill Shield</div>
-                    <div className="kb-sat-val">Executable guardrails</div>
+                    <div className="kb-sat-val">Limits that skip bad trades</div>
                   </div>
                 </div>
 
@@ -563,13 +564,13 @@ export function LandingPageClient() {
                     <div className="kb-audit-header-left">
                       <MoeWhaleIcon size={40} framed />
                       <div>
-                        <div className="kb-audit-title">Wallet Audit</div>
+                        <div className="kb-audit-title">Big wallets right now</div>
                         <div className="kb-audit-subtitle">
                           {liveWhales.length > 0
-                            ? 'Trending Solana whales'
+                            ? 'Top traders on trending coins'
                             : whalesLoading
-                              ? 'Loading CoinGecko...'
-                              : 'Ready to audit'}
+                              ? 'Loading from CoinGecko...'
+                              : 'Paste a wallet to start'}
                         </div>
                       </div>
                     </div>
@@ -578,7 +579,7 @@ export function LandingPageClient() {
                     >
                       <Check className="h-3 w-3" aria-hidden="true" />
                       <span>
-                        {liveWhales.length > 0 ? 'Live feed' : 'CoinGecko'}
+                        {liveWhales.length > 0 ? 'Live' : 'CoinGecko'}
                       </span>
                     </div>
                   </div>
@@ -620,7 +621,7 @@ export function LandingPageClient() {
 
                       <div className="kb-pnl-block">
                         <div className="kb-score-label">
-                          Realized PnL on {activeWhale.tokenSymbol}
+                          Profit cashed out on {activeWhale.tokenSymbol}
                         </div>
                         <div className="kb-score-value">
                           {formatCompactUsd(activeWhale.realizedPnlUsd)}
@@ -635,7 +636,7 @@ export function LandingPageClient() {
                       <div className="kb-audit-grid">
                         <div>
                           <div className="kb-audit-metric-label">
-                            Total volume
+                            Amount traded
                           </div>
                           <div className="kb-audit-metric-val">
                             {formatUnsignedUsd(activeWhale.totalVolumeUsd)}
@@ -651,7 +652,7 @@ export function LandingPageClient() {
                         </div>
                         <div>
                           <div className="kb-audit-metric-label">
-                            Unrealized PnL
+                            Profit still on paper
                           </div>
                           <div
                             className={`kb-audit-metric-val ${activeWhale.unrealizedPnlUsd >= 0 ? 'kb-c-emerald' : 'kb-c-rose'}`}
@@ -669,13 +670,13 @@ export function LandingPageClient() {
 
                       <div className="kb-audit-cta-row">
                         <span className="kb-audit-metric-label">
-                          Test copyability and latency decay
+                          Would copying this wallet work for you?
                         </span>
                         <Link
                           href={`/app?wallet=${encodeURIComponent(activeWhale.address)}`}
                           className="kb-audit-action"
                         >
-                          <span>Audit whale</span>
+                          <span>Check this wallet</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
@@ -684,15 +685,15 @@ export function LandingPageClient() {
                     <div className="kb-pnl-block">
                       <div className="kb-score-label">
                         {whalesLoading
-                          ? 'Fetching live trending Solana whales from CoinGecko Pro...'
-                          : 'Paste any Solana address above or open the terminal to discover live whales.'}
+                          ? 'Loading top Solana traders from CoinGecko...'
+                          : 'Paste a Solana address above, or open the app to browse big wallets.'}
                       </div>
                       <div className="kb-audit-cta-row">
                         <span className="kb-audit-metric-label">
-                          Deterministic CoinGecko + Jupiter engine
+                          Numbers from CoinGecko and Jupiter
                         </span>
                         <Link href="/app" className="kb-audit-action">
-                          <span>Open terminal</span>
+                          <span>Open app</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
@@ -708,22 +709,23 @@ export function LandingPageClient() {
             <div className="kb-step-item">
               <div className="kb-step-num">01</div>
               <p className="kb-step-text">
-                Ingest Solana whale trades, DEX pool reserves, and 1-min price
-                candles from CoinGecko Pro API.
+                We pull the wallet&apos;s trades, minute-by-minute prices, and
+                the size of each trading pool from CoinGecko.
               </p>
             </div>
             <div className="kb-step-item">
               <div className="kb-step-num">02</div>
               <p className="kb-step-text">
-                Model 1s to 60s copy delay and pool slippage drag
-                deterministically before you risk capital.
+                We replay every trade as if you bought 1 to 60 seconds after
+                the whale, including the extra cost of buying into a small
+                pool.
               </p>
             </div>
             <div className="kb-step-item">
               <div className="kb-step-num">03</div>
               <p className="kb-step-text">
-                Run AI Whale Autopsy on verified trade metrics and arm
-                executable Jupiter swap guardrails.
+                An AI reads those results, tells you what kind of trader this
+                is, and suggests limits for your own trades.
               </p>
             </div>
           </section>
@@ -731,11 +733,12 @@ export function LandingPageClient() {
           {/* LIVE SIMULATION (F1, F3, F4 fixed) */}
           <section className="kb-sim-section kb-scroll-reveal" id="simulation">
             <h2 className="kb-section-title">
-              Follow a trade. See what survives.
+              The longer you wait, the less you keep.
             </h2>
             <p className="kb-section-sub">
-              Drag the 1s to 60s latency slider to see how copy delay and thin
-              pool depth turn a whale win into copier drawdown.
+              Here&apos;s an example trade. Move the slider to change how many
+              seconds after the whale you buy, and watch the whale&apos;s
+              profit turn into your loss.
             </p>
 
             <div className="kb-sim-panes">
@@ -743,9 +746,9 @@ export function LandingPageClient() {
               <div className="kb-term-pane">
                 <div>
                   <div className="kb-term-topbar">
-                    <span className="kb-term-pill">SIM · SOL / WIF</span>
+                    <span className="kb-term-pill">Example · SOL to WIF</span>
                     <span className="kb-term-tag">
-                      Illustrative latency model
+                      Sample numbers
                     </span>
                   </div>
 
@@ -757,7 +760,7 @@ export function LandingPageClient() {
                       <span>
                         [{formatSimTimestamp(baseMs)}]{' '}
                         <strong className="kb-c-amber-light">WHALE</strong>{' '}
-                        signature detected · SOL to WIF entry
+                        buys WIF with SOL
                       </span>
                     </div>
                     <div
@@ -766,8 +769,8 @@ export function LandingPageClient() {
                       <span className="kb-log-arrow">▸</span>
                       <span>
                         [{formatSimTimestamp(copyMs)}]{' '}
-                        <strong className="kb-c-rose">KRILL</strong> copy quoted
-                        via Jupiter · slippage{' '}
+                        <strong className="kb-c-rose">YOU</strong> copy through
+                        Jupiter · price already up{' '}
                         <strong className="kb-c-rose">
                           {simulatedSlippage}%
                         </strong>
@@ -779,8 +782,8 @@ export function LandingPageClient() {
                       <span className="kb-log-arrow">▸</span>
                       <span>
                         [{formatSimTimestamp(poolMs)}]{' '}
-                        <strong className="kb-c-amber">POOL</strong> depth
-                        impact modeled · thin reserve warning
+                        <strong className="kb-c-amber">POOL</strong> is small ·
+                        your buy pushes the price higher
                       </span>
                     </div>
                     <div
@@ -789,7 +792,7 @@ export function LandingPageClient() {
                       <span className="kb-log-arrow">▸</span>
                       <span>
                         [{formatSimTimestamp(autopsyMs)}]{' '}
-                        <strong className="text-white">AUTOPSY</strong> verdict ·{' '}
+                        <strong className="text-white">AI</strong> verdict ·{' '}
                         <span className="kb-c-rose">Exit Liquidity Bait</span>
                       </span>
                     </div>
@@ -799,7 +802,7 @@ export function LandingPageClient() {
                     <div className="kb-latency-head">
                       <label htmlFor="kbLatencySlider" className="kb-latency-label">
                         <span className="kb-dot-emerald" aria-hidden="true" />
-                        <span>Copy latency delay</span>
+                        <span>How late you buy</span>
                       </label>
                       <span className="kb-latency-readout">
                         {latencySec.toFixed(1)}s
@@ -814,7 +817,7 @@ export function LandingPageClient() {
                       step={0.5}
                       value={latencySec}
                       onChange={(e) => setLatencySec(parseFloat(e.target.value))}
-                      aria-label="Simulate copy-trade latency delay from 1 to 60 seconds"
+                      aria-label="Seconds between the whale's trade and your copy, from 1 to 60"
                     />
                     <div className="kb-latency-ticks">
                       <span>1s</span>
@@ -830,7 +833,7 @@ export function LandingPageClient() {
                   <div className="kb-verdict-left">
                     <MoeSharkIcon size={40} framed />
                     <div>
-                      <div className="kb-verdict-label">AI Whale Autopsy</div>
+                      <div className="kb-verdict-label">AI read on this trader</div>
                       <div className="kb-verdict-name kb-c-rose">
                         Exit Liquidity Bait
                       </div>
@@ -838,7 +841,7 @@ export function LandingPageClient() {
                   </div>
                   <div className="kb-verdict-status">
                     <span className="kb-dot-amber" aria-hidden="true" />
-                    <span>Decay modeled</span>
+                    <span>Sells to the people copying</span>
                   </div>
                 </div>
               </div>
@@ -848,16 +851,16 @@ export function LandingPageClient() {
                 <div className="kb-chart-stack">
                   <div className="kb-chart-card">
                     <div className="kb-chart-title">
-                      <span>Equity decay curve (1s to 60s)</span>
+                      <span>Whale&apos;s profit vs. yours</span>
                       <span className="kb-c-rose">
-                        Krill -${simulatedLoss}k
+                        You -${simulatedLoss}k
                       </span>
                     </div>
                     <svg
                       className="kb-equity-svg"
                       viewBox="0 0 460 214"
                       fill="none"
-                      aria-label="Equity decay curve comparing whale and krill returns across 0 to 60 seconds"
+                      aria-label="Chart comparing the whale's profit with yours as your delay grows from 0 to 60 seconds"
                     >
                       <line
                         x1="20"
@@ -939,7 +942,7 @@ export function LandingPageClient() {
                         fontSize="10"
                         fontWeight="500"
                       >
-                        KRILL -${simulatedLoss}K
+                        YOU -${simulatedLoss}K
                       </text>
                       {/* Unified 0s to 60s X-Axis */}
                       <line
@@ -977,7 +980,7 @@ export function LandingPageClient() {
                   {/* F4: Labeled & accurately scaled Jupiter Executable Route */}
                   <div className="kb-chart-card">
                     <div className="kb-chart-title">
-                      <span>Jupiter route breakdown</span>
+                      <span>Where your money goes</span>
                       <span>SOL to WIF</span>
                     </div>
 
@@ -987,21 +990,21 @@ export function LandingPageClient() {
                           className="kb-legend-swatch"
                           style={{ background: '#34d399' }}
                         />
-                        <span>Net fill</span>
+                        <span>What you get</span>
                       </span>
                       <span className="kb-legend-item">
                         <span
                           className="kb-legend-swatch"
                           style={{ background: '#fb7185' }}
                         />
-                        <span>Slippage drag</span>
+                        <span>Lost to price moves</span>
                       </span>
                       <span className="kb-legend-item">
                         <span
                           className="kb-legend-swatch"
                           style={{ background: '#fbbf24' }}
                         />
-                        <span>Priority / MEV</span>
+                        <span>Fees and bots</span>
                       </span>
                     </div>
 
@@ -1009,7 +1012,7 @@ export function LandingPageClient() {
                       className="kb-route-svg"
                       viewBox="0 0 460 88"
                       fill="none"
-                      aria-label="Jupiter executable route breakdown comparing whale and krill fill versus slippage drag"
+                      aria-label="Bars showing how much of each dollar the whale and you keep after price moves and fees"
                     >
                       <text
                         x="4"
@@ -1070,7 +1073,7 @@ export function LandingPageClient() {
                         fontFamily="var(--font-jetbrains-mono), monospace"
                         fontSize="11"
                       >
-                        KRILL
+                        YOU
                       </text>
                       <rect
                         x="70"
@@ -1118,12 +1121,12 @@ export function LandingPageClient() {
                 <div className="kb-telemetry-head">
                   <div className="kb-telemetry-head-left">
                     <Activity className="kb-telemetry-icon" aria-hidden="true" />
-                    <span>Latency decay</span>
+                    <span>Cost of waiting</span>
                   </div>
                 </div>
                 <p className="kb-telemetry-note">
-                  Realized whale PnL compared against delayed copier fill
-                  timestamps.
+                  The whale&apos;s real profit next to what you&apos;d get
+                  buying a few seconds later.
                 </p>
               </div>
 
@@ -1131,12 +1134,12 @@ export function LandingPageClient() {
                 <div className="kb-telemetry-head">
                   <div className="kb-telemetry-head-left">
                     <Waves className="kb-telemetry-icon" aria-hidden="true" />
-                    <span>Pool slippage</span>
+                    <span>Small pools</span>
                   </div>
                 </div>
                 <p className="kb-telemetry-note">
-                  DEX pool price impact modeled across Raydium, Meteora, and
-                  Pump.fun.
+                  How much your own buy moves the price on Raydium, Meteora,
+                  and Pump.fun.
                 </p>
               </div>
 
@@ -1144,12 +1147,12 @@ export function LandingPageClient() {
                 <div className="kb-telemetry-head">
                   <div className="kb-telemetry-head-left">
                     <Brain className="kb-telemetry-icon" aria-hidden="true" />
-                    <span>AI Whale Autopsy</span>
+                    <span>AI trader profile</span>
                   </div>
                 </div>
                 <p className="kb-telemetry-note">
-                  Archetype classification layered strictly on verified onchain
-                  trade data.
+                  The AI only sees the wallet&apos;s real onchain trades, so its
+                  read is based on what the wallet actually did.
                 </p>
               </div>
 
@@ -1161,8 +1164,8 @@ export function LandingPageClient() {
                   </div>
                 </div>
                 <p className="kb-telemetry-note">
-                  Executable max latency, minimum pool depth, and live Jupiter
-                  quote checks.
+                  Set the longest delay you&apos;ll accept and the smallest pool
+                  you&apos;ll buy into, then check a live Jupiter price.
                 </p>
               </div>
             </div>
@@ -1174,11 +1177,12 @@ export function LandingPageClient() {
             id="pipeline"
           >
             <h2 className="kb-section-title">
-              Every copy trade checked before you sign.
+              Where the numbers come from
             </h2>
             <p className="kb-section-sub">
-              CoinGecko and Jupiter compute 100% of the numbers deterministically
-              before AI explains the risk. Click any stage to inspect it.
+              Every number comes from CoinGecko and Jupiter. The AI only explains
+              them once they&apos;re calculated. Click any box to see what it
+              does.
             </p>
 
             <div className="kb-pipeline-diagram">
@@ -1228,7 +1232,7 @@ export function LandingPageClient() {
 
               {/* Central Deterministic Engine */}
               <div className="kb-engine-core">
-                <div className="kb-engine-kicker">Deterministic engine</div>
+                <div className="kb-engine-kicker">Same data, same answer</div>
                 <div className="kb-engine-brand">
                   <KrillLogo size={26} />
                   <span>KrillBill Core</span>
@@ -1295,36 +1299,36 @@ export function LandingPageClient() {
             <div className="kb-feature-col">
               <div className="kb-feature-head">
                 <Activity className="kb-telemetry-icon" aria-hidden="true" />
-                <span>Deterministic math</span>
+                <span>Real numbers only</span>
               </div>
               <p className="kb-feature-body">
-                CoinGecko Pro onchain data and Jupiter swap quotes compute 100%
-                of the realized PnL, slippage, and liquidity metrics with zero
-                fabricated numbers.
+                Profits, price moves, and pool sizes all come straight from
+                CoinGecko and Jupiter. The AI never guesses a number.
               </p>
             </div>
 
             <div className="kb-feature-col">
               <div className="kb-feature-head">
                 <Waves className="kb-telemetry-icon" aria-hidden="true" />
-                <span>Latency and slippage truth</span>
+                <span>What copying really costs</span>
               </div>
               <p className="kb-feature-body">
-                Simulate 1s to 60s copy delay and pool depth drag to see whether
-                a whale&apos;s edge survives after their entry moves thin Solana
-                pools.
+                When a whale buys into a small Solana pool, the price jumps and
+                you buy after them at a worse price. See how much of their
+                profit is left by the time you get in.
               </p>
             </div>
 
             <div className="kb-feature-col">
               <div className="kb-feature-head">
                 <MoeTurtleIcon size={22} framed={false} />
-                <span>Executable guardrails</span>
+                <span>Safety limits</span>
               </div>
               <p className="kb-feature-body">
-                AI Whale Autopsy classifies Sniper Sharks, Momentum Orcas, and
-                Exit Liquidity Bait, then generates Krill Shield limits paired
-                with live Jupiter routes.
+                The AI sorts traders into types like Sniper Shark or Exit
+                Liquidity Bait (someone who sells to their copiers). It then
+                suggests Krill Shield limits for your trades, checked against
+                live Jupiter prices.
               </p>
             </div>
           </section>
@@ -1333,19 +1337,19 @@ export function LandingPageClient() {
           <section className="kb-closing-slab kb-scroll-reveal" id="closing">
             <HalftoneCanvas
               paused={motionPaused}
-              ariaLabel="Animated flare-orange halftone closing glow"
+              ariaLabel="Animated orange dot pattern"
             />
             <div className="kb-closing-content">
               <h2 className="kb-closing-headline">
-                Audit the whale before you become the exit.
+                Check the wallet before you copy the trade.
               </h2>
               <div className="kb-closing-cta">
                 <Link href="/app" className="kb-btn-primary">
-                  <span>Open App</span>
+                  <span>Open app</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <span className="kb-trust-note">
-                  Read-only audit · No wallet connect required
+                  Read-only. You don&apos;t need to connect a wallet.
                 </span>
               </div>
             </div>
@@ -1359,7 +1363,7 @@ export function LandingPageClient() {
             <span className="font-medium text-white">
               Krill<span className="kb-brand-accent">Bill</span>
             </span>
-            <span>· Solana Whale Forensics</span>
+            <span>· Copy-trade checker for Solana</span>
           </div>
 
           <span>

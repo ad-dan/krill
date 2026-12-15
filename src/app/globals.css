@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Fey Exact Tokens — Boosted Chromatic Pop */
+  /* Exact Fey Style Reference Tokens */
   --color-fey-white: #ffffff;
   --color-fey-ink: #0b0b0b;
   --color-fey-charcoal: #191919;
@@ -11,36 +11,31 @@
   --color-fey-smoke: #525252;
   --color-fey-pale: #e6e6e6;
   --color-fey-ash: #999999;
-  --color-fey-ember: #ff9457;
-  --color-fey-ember-bright: #ffb085;
-  --gradient-fey-ember: linear-gradient(97.13deg, #ffb085 0%, #ff9457 48%, #d95226 100%);
-  --color-fey-signal: #4da3ff;
-  --color-fey-growth: #34d399;
+  --color-fey-ember: #ffa16c;
+  --color-fey-signal: #479ffa;
+  --color-fey-growth: #4ebe96;
+  --color-fey-negative: #e06c75;
   --color-fey-abyss: #000000;
-  --color-fey-frost: #b6d6ff;
-  --gradient-fey-frost: linear-gradient(96.44deg, rgb(182, 214, 255) 6.12%, rgb(57, 63, 86) 110.28%);
-  --color-fey-volt: #d6fe51;
-  --gradient-fey-volt: linear-gradient(96.44deg, rgb(214, 254, 81) 6.12%, rgb(88, 81, 11) 110.28%);
-  --color-fey-negative: #f26d7d;
+
+  /* Typography — Calibre primary, Inter substitute */
+  --font-calibre: 'Calibre', var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Surfaces */
   --surface-canvas: #0b0b0b;
   --surface-card: #191919;
   --surface-elevated: #131313;
-  --surface-overlay: #000000cc;
 
-  /* Shadows */
+  /* Fey Elevation Halos */
   --shadow-xl: rgba(0, 0, 0, 0.8) 0px 0px 44px 0px;
   --shadow-subtle: rgba(0, 0, 0, 0.85) 0px 1px 0px 0px;
-  --shadow-md: rgba(255, 148, 87, 0.32) 0px 0px 20px 0px;
-  --shadow-xl-2: rgba(0, 0, 0, 0.5) 0px 0px 35px 0px;
+  --shadow-md: rgba(255, 255, 255, 0.25) 0px 0px 14px 0px;
 }
 
 @theme inline {
   --color-background: var(--surface-canvas);
   --color-foreground: var(--color-fey-white);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-inter);
+  --font-sans: var(--font-calibre);
+  --font-mono: var(--font-calibre);
 
   --color-fey-white: #ffffff;
   --color-fey-ink: #0b0b0b;
@@ -51,10 +46,10 @@
   --color-fey-smoke: #525252;
   --color-fey-pale: #e6e6e6;
   --color-fey-ash: #999999;
-  --color-fey-ember: #ff9457;
-  --color-fey-signal: #4da3ff;
-  --color-fey-growth: #34d399;
-  --color-fey-abyss: #000000;
+  --color-fey-ember: #ffa16c;
+  --color-fey-signal: #479ffa;
+  --color-fey-growth: #4ebe96;
+  --color-fey-negative: #e06c75;
 }
 
 html {
@@ -65,85 +60,103 @@ html {
 body {
   background-color: var(--color-fey-ink);
   color: var(--color-fey-white);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-calibre);
   font-feature-settings: "ss01" 1, "tnum" 1;
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Subtle editorial Ember ambient backdrop on matte-black canvas */
-.fey-canvas-glow {
-  background-image:
-    radial-gradient(ellipse 68% 42% at 50% -8%, rgba(255, 148, 87, 0.14), transparent 68%),
-    radial-gradient(ellipse 46% 32% at 88% 8%, rgba(77, 163, 255, 0.08), transparent 64%);
-}
-
-/* Fey Card: #191919 matte charcoal + 16px radius + crisp inner sheen + heavy black halo */
-.fey-card {
+/* Fey Card: 16px radius, #191919 Charcoal, single soft black halo */
+.kb-surface {
   background-color: var(--color-fey-charcoal);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-xl);
+  box-shadow: var(--shadow-xl);
 }
 
-/* Fey Featured Card with warm Ember top edge glow */
-.fey-card-ember {
-  background: linear-gradient(180deg, rgba(255, 148, 87, 0.07) 0%, #191919 36%);
-  border: 1px solid rgba(255, 148, 87, 0.24);
-  border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 176, 133, 0.22), var(--shadow-xl);
-}
-
-/* Fey Elevated Well: #131313 obsidian for inputs & nested panels */
-.fey-well {
+/* Fey Input Well: #131313 Obsidian */
+.kb-input {
   background-color: var(--color-fey-obsidian);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(134, 143, 151, 0.32);
   border-radius: 10px;
+  color: var(--color-fey-white);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Fey Ghost Primary Action Pill: matte #0b0b0b + luminous Ember rim & glow */
-.fey-pill-cta {
-  background: linear-gradient(180deg, rgba(255, 148, 87, 0.14) 0%, rgba(11, 11, 11, 0.96) 100%);
-  border: 1px solid rgba(255, 148, 87, 0.68);
+.kb-input:focus {
+  border-color: var(--color-fey-mist);
+  outline: none;
+}
+
+/* Fey Primary Action Button: 99px dark ghost pill + soft white halo (no chromatic fill) */
+.kb-btn-primary {
+  background-color: var(--color-fey-ink);
+  border: 1px solid rgba(230, 230, 230, 0.28);
   border-radius: 99px;
   color: var(--color-fey-white);
-  box-shadow: var(--shadow-subtle), 0 0 22px rgba(255, 148, 87, 0.26);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, transform 0.14s ease;
+  font-weight: 500;
+  box-shadow: var(--shadow-subtle), var(--shadow-md);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.fey-pill-cta:hover {
-  background: linear-gradient(180deg, rgba(255, 148, 87, 0.22) 0%, rgba(19, 19, 19, 0.98) 100%);
-  border-color: #ffb085;
-  box-shadow: var(--shadow-subtle), 0 0 32px rgba(255, 148, 87, 0.44);
-  transform: translateY(-0.5px);
+.kb-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-fey-obsidian);
+  border-color: rgba(255, 255, 255, 0.58);
+  box-shadow: var(--shadow-subtle), rgba(255, 255, 255, 0.34) 0px 0px 18px 0px;
 }
 
-/* Fey Secondary Ghost Pill */
-.fey-pill-ghost {
+/* Fey Secondary Ghost Pill: 99px radius, subtle Graphite outline */
+.kb-btn-ghost {
   background-color: transparent;
   border: 1px solid rgba(134, 143, 151, 0.35);
   border-radius: 99px;
   color: var(--color-fey-mist);
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  font-weight: 500;
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.fey-pill-ghost:hover {
-  border-color: rgba(255, 148, 87, 0.55);
+.kb-btn-ghost:hover:not(:disabled) {
+  border-color: rgba(230, 230, 230, 0.5);
   color: var(--color-fey-white);
-  background-color: rgba(255, 148, 87, 0.06);
-  box-shadow: 0 0 16px rgba(255, 148, 87, 0.14);
+  background-color: rgba(255, 255, 255, 0.03);
 }
 
-/* Fey Display Typography */
+/* Fey Pill Nav Tab: transparent, 1px Fey Signal (#479ffa) bottom border when active */
+.kb-tab-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.kb-tab {
+  background: transparent;
+  padding-bottom: 6px;
+  font-weight: 500;
+  color: var(--color-fey-graphite);
+  border-bottom: 1px solid transparent;
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kb-tab:hover {
+  color: var(--color-fey-mist);
+}
+
+.kb-tab[data-active="true"] {
+  color: var(--color-fey-white);
+  border-bottom-color: var(--color-fey-signal);
+}
+
+/* Fey Display & Heading Typography (-0.08em display, -0.053em heading) */
 .fey-display {
   font-weight: 700;
-  letter-spacing: -0.06em;
-  line-height: 1.04;
+  letter-spacing: -0.08em;
+  line-height: 1.0;
 }
 
 .fey-heading {
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.053em;
   line-height: 1.22;
 }
 
@@ -152,7 +165,7 @@ body {
   font-feature-settings: "tnum" 1;
 }
 
-/* Fey Range Slider */
+/* Clean Tactile Range Slider */
 input[type="range"].fey-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -165,57 +178,55 @@ input[type="range"].fey-slider {
 input[type="range"].fey-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 99px;
   background: var(--color-fey-white);
-  border: 2px solid var(--color-fey-ember);
-  box-shadow: 0 0 12px rgba(255, 148, 87, 0.6);
+  border: 2px solid var(--color-fey-ink);
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 input[type="range"].fey-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
-  box-shadow: 0 0 16px rgba(255, 148, 87, 0.85);
+  transform: scale(1.15);
 }
 
 input[type="range"].fey-slider::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 99px;
   background: var(--color-fey-white);
-  border: 2px solid var(--color-fey-ember);
-  box-shadow: 0 0 12px rgba(255, 148, 87, 0.6);
+  border: 2px solid var(--color-fey-ink);
   cursor: pointer;
 }
 
-/* Solana Wallet Adapter button styled as Fey ghost pill */
+/* Solana Wallet Adapter button — Fey 99px ghost pill */
 .wallet-adapter-button-trigger {
   background-color: #0b0b0b !important;
-  border: 1px solid rgba(134, 143, 151, 0.42) !important;
+  border: 1px solid rgba(134, 143, 151, 0.4) !important;
   border-radius: 99px !important;
   color: #ffffff !important;
-  font-family: var(--font-inter), sans-serif !important;
-  font-size: 12px !important;
+  font-family: var(--font-calibre) !important;
+  font-size: 13px !important;
   font-weight: 500 !important;
-  height: 34px !important;
+  height: 36px !important;
   padding: 0 14px !important;
   line-height: 1 !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+  white-space: nowrap !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease !important;
 }
 
 .wallet-adapter-button-trigger:hover {
-  background-color: rgba(255, 148, 87, 0.08) !important;
-  border-color: rgba(255, 148, 87, 0.72) !important;
-  box-shadow: rgba(255, 148, 87, 0.28) 0px 0px 16px 0px !important;
+  background-color: #131313 !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  box-shadow: rgba(255, 255, 255, 0.2) 0px 0px 12px 0px !important;
 }
 
 .wallet-adapter-modal-wrapper {
   background-color: #191919 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 16px !important;
-  box-shadow: rgba(0, 0, 0, 0.8) 0px 0px 44px 0px !important;
+  box-shadow: var(--shadow-xl) !important;
 }
 
 /* Minimal dark scrollbars */
@@ -235,4 +246,16 @@ input[type="range"].fey-slider::-moz-range-thumb {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #525252;
+}
+
+/* Honor reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
