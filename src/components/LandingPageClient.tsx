@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { KrillLogo } from '@/components/KrillLogo';
-import { HeroWakeStrip } from '@/components/HeroWakeStrip';
+import { HeroOceanBackdrop } from '@/components/HeroOceanBackdrop';
 import {
   MoeSharkIcon,
   MoeTurtleIcon,
@@ -404,6 +404,7 @@ export function LandingPageClient() {
               paused={motionPaused}
               ariaLabel="Animated orange dot pattern"
             />
+            <HeroOceanBackdrop />
 
             <div className="kb-hero-content">
               <h1 className="kb-hero-headline">
@@ -450,8 +451,6 @@ export function LandingPageClient() {
                   Read-only. You don&apos;t need to connect a wallet.
                 </span>
               </div>
-
-              <HeroWakeStrip paused={motionPaused} />
 
               {/* HERO LIVE COINGECKO WHALE AUDIT STAGE */}
               <div className="kb-audit-stage">

@@ -420,75 +420,114 @@
   text-wrap: pretty;
 }
 
-/* ================= HERO WAKE & KRILL STRIP ================= */
-.kb-wake-strip {
-  margin-top: 26px;
+/* ================= FULL-BLEED HERO OCEAN BACKDROP ================= */
+.kb-ocean-backdrop {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 680px;
-  padding: 10px 14px 6px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 217, 168, 0.16);
-  background: rgba(12, 8, 7, 0.54);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 245, 230, 0.06),
-    0 14px 34px rgba(0, 0, 0, 0.34);
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.9) 10%,
+    rgba(0, 0, 0, 1) 50%,
+    rgba(0, 0, 0, 0.9) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.9) 10%,
+    rgba(0, 0, 0, 1) 50%,
+    rgba(0, 0, 0, 0.9) 90%,
+    transparent 100%
+  );
 }
 
-.kb-wake-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 4px 2px;
-}
-
-.kb-wake-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--kb-mono);
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.02em;
-  color: rgba(248, 248, 245, 0.72);
-}
-
-.kb-wake-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.kb-wake-dot-whale {
-  background: #479ffa;
-  box-shadow: 0 0 8px rgba(71, 159, 250, 0.7);
-}
-
-.kb-wake-dot-krill {
-  background: #ffa16c;
-  box-shadow: 0 0 8px rgba(255, 161, 108, 0.7);
-}
-
-.kb-wake-svg {
+.kb-ocean-svg {
+  width: 100%;
+  height: 100%;
   display: block;
-  width: 100%;
-  height: 54px;
-  overflow: visible;
 }
 
-.kb-wake-flow {
-  animation: kbWakeDash 7.5s linear infinite;
+.kb-ocean-convoy {
+  transform: translate3d(960px, 185px, 0);
+  animation: kbOceanSweep 28s linear -12.5s infinite;
+  will-change: transform;
 }
 
-@keyframes kbWakeDash {
+.kb-ocean-vertical-drift {
+  animation: kbOceanDrift 7.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.kb-whale-fluke {
+  transform-box: fill-box;
+  transform-origin: 96% 52%;
+  animation: kbWhaleFluke 3.4s ease-in-out infinite alternate;
+}
+
+.kb-bg-krill {
+  animation: kbKrillBob 3.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.kb-wake-ribbon {
+  animation: kbWakeRibbon 2.6s linear infinite;
+}
+
+.kb-wake-ribbon-slow {
+  animation-duration: 3.8s;
+}
+
+@keyframes kbOceanSweep {
+  0% {
+    transform: translate3d(-220px, 215px, 0);
+  }
+  50% {
+    transform: translate3d(920px, 165px, 0);
+  }
+  100% {
+    transform: translate3d(2060px, 195px, 0);
+  }
+}
+
+@keyframes kbOceanDrift {
   from {
-    stroke-dashoffset: 690;
+    transform: translateY(-10px);
   }
   to {
+    transform: translateY(12px);
+  }
+}
+
+@keyframes kbWhaleFluke {
+  from {
+    transform: rotate(-4.5deg);
+  }
+  to {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes kbKrillBob {
+  from {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(7px) rotate(3deg);
+  }
+}
+
+@keyframes kbWakeRibbon {
+  from {
     stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 36;
   }
 }
 
@@ -497,7 +536,7 @@
   position: relative;
   width: 100%;
   max-width: 1020px;
-  margin-top: 26px;
+  margin-top: 40px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -556,17 +595,28 @@
   }
 }
 
-.kb-paused .kb-wake-flow,
+.kb-paused .kb-ocean-convoy,
+.kb-paused .kb-ocean-vertical-drift,
+.kb-paused .kb-whale-fluke,
+.kb-paused .kb-bg-krill,
+.kb-paused .kb-wake-ribbon,
 .kb-paused .kb-conn-active,
 .kb-paused .kb-whale-sonar::after {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kb-wake-flow,
+  .kb-ocean-convoy,
+  .kb-ocean-vertical-drift,
+  .kb-whale-fluke,
+  .kb-bg-krill,
+  .kb-wake-ribbon,
   .kb-conn-active,
   .kb-whale-sonar::after {
     animation: none;
+  }
+  .kb-ocean-convoy {
+    transform: translate3d(940px, 180px, 0);
   }
   .kb-whale-sonar::after {
     opacity: 0;
