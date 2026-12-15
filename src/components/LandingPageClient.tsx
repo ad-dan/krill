@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { KrillLogo } from '@/components/KrillLogo';
+import { HeroWakeStrip } from '@/components/HeroWakeStrip';
 import {
   MoeSharkIcon,
   MoeTurtleIcon,
@@ -450,6 +451,8 @@ export function LandingPageClient() {
                 </span>
               </div>
 
+              <HeroWakeStrip paused={motionPaused} />
+
               {/* HERO LIVE COINGECKO WHALE AUDIT STAGE */}
               <div className="kb-audit-stage">
                 <svg
@@ -458,46 +461,87 @@ export function LandingPageClient() {
                   fill="none"
                   aria-hidden="true"
                 >
+                  <defs>
+                    <filter id="kb-conn-glow" x="-60%" y="-60%" width="220%" height="220%">
+                      <feGaussianBlur stdDeviation="2.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
                   <path
+                    id="kb-conn-path-0"
                     d="M214 54 C270 54, 290 124, 312 146"
+                    className={activeSatellite === 0 ? 'kb-conn-active' : undefined}
                     stroke={
                       activeSatellite === 0
-                        ? 'rgba(255,106,43,0.78)'
+                        ? 'rgba(255,106,43,0.82)'
                         : 'rgba(255,217,168,0.18)'
                     }
-                    strokeWidth="1.25"
+                    strokeWidth={activeSatellite === 0 ? '1.5' : '1.25'}
                     strokeDasharray="4 4"
                   />
                   <path
+                    id="kb-conn-path-1"
                     d="M806 78 C750 78, 730 128, 708 148"
+                    className={activeSatellite === 1 ? 'kb-conn-active' : undefined}
                     stroke={
                       activeSatellite === 1
-                        ? 'rgba(255,106,43,0.78)'
+                        ? 'rgba(255,106,43,0.82)'
                         : 'rgba(255,217,168,0.18)'
                     }
-                    strokeWidth="1.25"
+                    strokeWidth={activeSatellite === 1 ? '1.5' : '1.25'}
                     strokeDasharray="4 4"
                   />
                   <path
+                    id="kb-conn-path-2"
                     d="M224 294 C276 294, 294 252, 312 232"
+                    className={activeSatellite === 2 ? 'kb-conn-active' : undefined}
                     stroke={
                       activeSatellite === 2
-                        ? 'rgba(255,106,43,0.78)'
+                        ? 'rgba(255,106,43,0.82)'
                         : 'rgba(255,217,168,0.18)'
                     }
-                    strokeWidth="1.25"
+                    strokeWidth={activeSatellite === 2 ? '1.5' : '1.25'}
                     strokeDasharray="4 4"
                   />
                   <path
+                    id="kb-conn-path-3"
                     d="M796 312 C744 312, 726 258, 708 236"
+                    className={activeSatellite === 3 ? 'kb-conn-active' : undefined}
                     stroke={
                       activeSatellite === 3
-                        ? 'rgba(255,106,43,0.78)'
+                        ? 'rgba(255,106,43,0.82)'
                         : 'rgba(255,217,168,0.18)'
                     }
-                    strokeWidth="1.25"
+                    strokeWidth={activeSatellite === 3 ? '1.5' : '1.25'}
                     strokeDasharray="4 4"
                   />
+
+                  {/* Krill/ember signal pulses streaming into the central whale card */}
+                  {!motionPaused &&
+                    [0, 1, 2, 3].map((idx) => {
+                      const isActive = activeSatellite === idx;
+                      return (
+                        <g key={idx} filter={isActive ? 'url(#kb-conn-glow)' : undefined}>
+                          <path
+                            d={isActive ? 'M-5 -2.4 L4 0 L-5 2.4 L-2.6 0 Z' : 'M-3.5 -1.6 L2.8 0 L-3.5 1.6 L-1.8 0 Z'}
+                            fill={isActive ? '#ffd9a8' : '#ffa16c'}
+                            fillOpacity={isActive ? 0.96 : 0.45}
+                          >
+                            <animateMotion
+                              dur={isActive ? '2.2s' : '3.6s'}
+                              begin={`${idx * -0.8}s`}
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            >
+                              <mpath href={`#kb-conn-path-${idx}`} />
+                            </animateMotion>
+                          </path>
+                        </g>
+                      );
+                    })}
                 </svg>
 
                 {/* Satellite Nodes */}
@@ -545,7 +589,9 @@ export function LandingPageClient() {
                 <div className="kb-audit-card">
                   <div className="kb-audit-header">
                     <div className="kb-audit-header-left">
-                      <MoeWhaleIcon size={40} framed />
+                      <div className="kb-whale-sonar">
+                        <MoeWhaleIcon size={40} framed />
+                      </div>
                       <div>
                         <div className="kb-audit-title">Big wallets right now</div>
                         <div className="kb-audit-subtitle">
