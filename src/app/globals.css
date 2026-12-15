@@ -1,26 +1,219 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Fey Exact Tokens */
+  --color-fey-white: #ffffff;
+  --color-fey-ink: #0b0b0b;
+  --color-fey-charcoal: #191919;
+  --color-fey-obsidian: #131313;
+  --color-fey-graphite: #868f97;
+  --color-fey-mist: #cccccc;
+  --color-fey-smoke: #525252;
+  --color-fey-pale: #e6e6e6;
+  --color-fey-ash: #999999;
+  --color-fey-ember: #ffa16c;
+  --gradient-fey-ember: linear-gradient(97.13deg, rgb(255, 161, 108) 8.47%, rgb(85, 27, 16) 108.41%);
+  --color-fey-signal: #479ffa;
+  --color-fey-growth: #4ebe96;
+  --color-fey-abyss: #000000;
+  --color-fey-frost: #b6d6ff;
+  --gradient-fey-frost: linear-gradient(96.44deg, rgb(182, 214, 255) 6.12%, rgb(57, 63, 86) 110.28%);
+  --color-fey-volt: #d6fe51;
+  --gradient-fey-volt: linear-gradient(96.44deg, rgb(214, 254, 81) 6.12%, rgb(88, 81, 11) 110.28%);
+  --color-fey-negative: #e06c75;
+
+  /* Surfaces */
+  --surface-canvas: #0b0b0b;
+  --surface-card: #191919;
+  --surface-elevated: #131313;
+  --surface-overlay: #000000cc;
+
+  /* Shadows */
+  --shadow-xl: rgba(0, 0, 0, 0.8) 0px 0px 44px 0px;
+  --shadow-subtle: rgba(0, 0, 0, 0.85) 0px 1px 0px 0px;
+  --shadow-md: rgba(255, 255, 255, 0.25) 0px 0px 14px 0px;
+  --shadow-xl-2: rgba(0, 0, 0, 0.5) 0px 0px 35px 0px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--color-fey-white);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter);
+
+  --color-fey-white: #ffffff;
+  --color-fey-ink: #0b0b0b;
+  --color-fey-charcoal: #191919;
+  --color-fey-obsidian: #131313;
+  --color-fey-graphite: #868f97;
+  --color-fey-mist: #cccccc;
+  --color-fey-smoke: #525252;
+  --color-fey-pale: #e6e6e6;
+  --color-fey-ash: #999999;
+  --color-fey-ember: #ffa16c;
+  --color-fey-signal: #479ffa;
+  --color-fey-growth: #4ebe96;
+  --color-fey-abyss: #000000;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  background-color: var(--color-fey-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-fey-ink);
+  color: var(--color-fey-white);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "ss01" 1, "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+
+/* Fey Card: #191919 matte charcoal + 16px radius + single heavy black halo */
+.fey-card {
+  background-color: var(--color-fey-charcoal);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xl);
+}
+
+/* Fey Elevated Well: #131313 obsidian for inputs & nested panels */
+.fey-well {
+  background-color: var(--color-fey-obsidian);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+/* Fey Ghost Primary Action Pill: #0b0b0b + soft white halo (no chromatic fill) */
+.fey-pill-cta {
+  background-color: var(--color-fey-ink);
+  border: 1px solid rgba(230, 230, 230, 0.32);
+  border-radius: 99px;
+  color: var(--color-fey-white);
+  box-shadow: var(--shadow-subtle), var(--shadow-md);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.fey-pill-cta:hover {
+  background-color: var(--color-fey-obsidian);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: var(--shadow-subtle), rgba(255, 255, 255, 0.36) 0px 0px 18px 0px;
+}
+
+/* Fey Secondary Ghost Pill */
+.fey-pill-ghost {
+  background-color: transparent;
+  border: 1px solid rgba(134, 143, 151, 0.35);
+  border-radius: 99px;
+  color: var(--color-fey-mist);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.fey-pill-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: var(--color-fey-white);
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Fey Display Typography */
+.fey-display {
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+}
+
+.fey-heading {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.22;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Fey Range Slider */
+input[type="range"].fey-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(134, 143, 151, 0.25);
+  outline: none;
+}
+
+input[type="range"].fey-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 99px;
+  background: var(--color-fey-white);
+  border: 2px solid var(--color-fey-ink);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"].fey-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type="range"].fey-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 99px;
+  background: var(--color-fey-white);
+  border: 2px solid var(--color-fey-ink);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+
+/* Solana Wallet Adapter button styled as Fey ghost pill */
+.wallet-adapter-button-trigger {
+  background-color: #0b0b0b !important;
+  border: 1px solid rgba(134, 143, 151, 0.4) !important;
+  border-radius: 99px !important;
+  color: #ffffff !important;
+  font-family: var(--font-inter), sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  height: 34px !important;
+  padding: 0 14px !important;
+  line-height: 1 !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.wallet-adapter-button-trigger:hover {
+  background-color: #131313 !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  box-shadow: rgba(255, 255, 255, 0.2) 0px 0px 12px 0px !important;
+}
+
+.wallet-adapter-modal-wrapper {
+  background-color: #191919 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  box-shadow: rgba(0, 0, 0, 0.8) 0px 0px 44px 0px !important;
+}
+
+/* Minimal dark scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0b0b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #525252;
 }

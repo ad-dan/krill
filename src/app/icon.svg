@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#05060F"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#BAD7F7" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- Cute antenna whiskers -->
+  <path d="M23 19C18 14 13 14 10 17" stroke="#FFA16C" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M26 16C23 11 18 10 15 11" stroke="#FFBC94" stroke-width="2" stroke-linecap="round"/>
+  <!-- Tail fan -->
+  <path d="M40 46L49 43C51 45 50 49 47 50L40 48Z" fill="#FF7E4F"/>
+  <path d="M39 48L46 53C44 55 40 55 38 52L38 48Z" fill="#FFA16C"/>
+  <!-- Plump C-curved moe krill body -->
+  <path d="M24 20C33 17 44 21 46 31C48 39 42 47 35 48C31 48.5 29 45 31 42C34 39 36 36 35 32C34 28 30 27 26 29C22 31 18 29 18 25C18 22 20.5 21 24 20Z" fill="#FFA16C"/>
+  <!-- Soft segment stripes -->
+  <path d="M36 22C38.5 24 40 26.5 40.5 29" stroke="#FF7E4F" stroke-width="2" stroke-linecap="round"/>
+  <path d="M41 31C42 34 41.5 37 40 39.5" stroke="#FF7E4F" stroke-width="2" stroke-linecap="round"/>
+  <!-- Tiny cute legs -->
+  <path d="M27 33L24 36M30 36L27 39M32 40L29 43" stroke="#FFBC94" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Moe dot eye + sparkle + rosy cheek -->
+  <circle cx="24.5" cy="24.5" r="2.6" fill="#05060F"/>
+  <circle cx="23.7" cy="23.6" r="0.9" fill="#FFFFFF"/>
+  <ellipse cx="27.8" cy="27.2" rx="2" ry="1.2" fill="#FF6B7A" fill-opacity="0.7"/>
+</svg>
