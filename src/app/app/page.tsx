@@ -212,8 +212,16 @@ export default function KrillBillDashboardPage() {
 
       if (!didAutoAuditRef.current && data.whales && data.whales.length > 0) {
         didAutoAuditRef.current = true;
+        const walletParam =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('wallet')?.trim()
+            : null;
+        const targetWallet =
+          walletParam && walletParam.length >= 32
+            ? walletParam
+            : data.whales[0].address;
         void runAudit({
-          walletAddress: data.whales[0].address,
+          walletAddress: targetWallet,
           nextLatencySec: 10,
           nextClipSizeUsd: 1000,
           nextShield: null,
